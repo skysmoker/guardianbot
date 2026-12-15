@@ -1,0 +1,27 @@
+# Секреты и локальные конфиги
+.env
+.env.*
+!.env.example
+
+# Резервные копии и временные файлы
+backups/
+*.backup
+*.bak
+*.sql
+*.dump
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

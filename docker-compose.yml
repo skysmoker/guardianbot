@@ -1,0 +1,71 @@
+# GuardianBot — Docker Compose (Этап 1)
+# Только инфраструктура: PostgreSQL 17. Контейнер бота добавляется на этапе 2.
+# Redis на этапе 1 не используется (см. docs/infrastructure.md, п. 4).
+# Изоляция: отдельная сеть, порт БД не публикуется на хост.
+
+name: guardianbot
+
+services:
+  postgres:
+    image: postgres:17.6
+    container_name: guardianbot-postgres
+    restart: unless-stopped
+    environment:
+      # Суперпользователь PostgreSQL — только для администрирования (не для приложения).
+      POSTGRES_DB: ${POSTGRES_DB:-guardianbot}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-guardianbot_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?POSTGRES_ADMIN_PASSWORD is required}
+      # Приложение подключается отдельной ролью без привилегий (создаётся при инициализации).
+      APP_DB_USER: ${POSTGRES_USER:-guardianbot}
+      APP_DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      APP_DB_NAME: ${POSTGRES_DB:-guardianbot}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${POSTGRES_SHARED_BUFFERS:-64MB}
+      - -c
+      - work_mem=${POSTGRES_WORK_MEM:-4MB}
+      - -c
+      - maintenance_work_mem=${POSTGRES_MAINTENANCE_WORK_MEM:-32MB}
+      - -c
+      - max_connections=${POSTGRES_MAX_CONNECTIONS:-40}
+      - -c
+      - effective_cache_size=${POSTGRES_EFFECTIVE_CACHE_SIZE:-256MB}
+      - -c
+      - log_min_duration_statement=500
+    volumes:
+      - guardianbot-postgres-data:/var/lib/postgresql/data
+      # init-скрипт кладётся в docker/ (не в config/, чтобы каталог config монтировался как единица)
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - guardianbot-network
+    mem_limit: 256m
+    cpus: 0.50
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+networks:
+  guardianbot-network:
+    name: guardianbot-network
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.11.0/24
+    labels:
+      project: guardianbot
+
+volumes:
+  guardianbot-postgres-data:
+    name: guardianbot-postgres-data
+    labels:
+      project: guardianbot
