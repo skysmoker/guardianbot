@@ -61,15 +61,19 @@ services:
     image: guardianbot-bot:0.2.0
     container_name: guardianbot-bot
     restart: unless-stopped
-    env_file:
-      - .env
+    # Только необходимые приложению переменные. Административные (POSTGRES_ADMIN_*)
+    # в контейнер бота не передаются: приложение работает с прикладной ролью guardianbot.
     environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      ADMIN_IDS: ${ADMIN_IDS:-}
       # Внутри сети контейнеров PostgreSQL доступен по имени сервиса
       POSTGRES_HOST: guardianbot-postgres
       POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-guardianbot}
+      POSTGRES_USER: ${POSTGRES_USER:-guardianbot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       APP_ENV: ${APP_ENV:-production}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      ADMIN_IDS: ${ADMIN_IDS:-}
     depends_on:
       postgres:
         condition: service_healthy

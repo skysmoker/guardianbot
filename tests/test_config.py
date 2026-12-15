@@ -54,7 +54,7 @@ class SettingsTest(unittest.TestCase):
         ):
             os.environ.pop(key, None)
 
-    def test_missing_token_raises(self) -> None:
+    def test_missing_password_raises(self) -> None:
         from app.config import load_settings
 
         self.tearDown()
@@ -62,21 +62,22 @@ class SettingsTest(unittest.TestCase):
             load_settings()
 
     def test_placeholder_token_raises(self) -> None:
-        from app.config import load_settings
+        from app.config import load_settings, validate_bot_token
 
         self._set_env(
             TELEGRAM_BOT_TOKEN="change-me-telegram-bot-token",
             POSTGRES_PASSWORD="secret",
         )
+        settings = load_settings()
         with self.assertRaises(RuntimeError):
-            load_settings()
+            validate_bot_token(settings.bot_token)
 
     def test_valid_settings_and_safe_dsn(self) -> None:
-        from app.config import load_settings
+        from app.config import load_settings, validate_bot_token
 
         self.tearDown()
         self._set_env(
-            TELEGRAM_BOT_TOKEN="123456:valid-token-value",
+            TELEGRAM_BOT_TOKEN="",
             POSTGRES_PASSWORD="app-secret",
             POSTGRES_USER="guardianbot",
             POSTGRES_DB="guardianbot",
@@ -93,7 +94,18 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual(settings.database.user, "guardianbot")
         self.assertNotIn("app-secret", settings.database.safe_dsn)
         self.assertIn("app-secret", settings.database.dsn)
-        self.assertNotIn(settings.bot_token, repr(settings))
+        self.assertNotIn("app-secret", repr(settings))
+        # Без токена конфигурация загружается (для тестов/подключения к БД), но запуск запрещён
+        with self.assertRaises(RuntimeError):
+            validate_bot_token(settings.bot_token)
+
+    def test_validate_bot_token(self) -> None:
+        from app.config import validate_bot_token
+
+        self.assertEqual(validate_bot_token("123456:abc"), "123456:abc")
+        for bad in ("", "   ", "change-me-telegram-bot-token"):
+            with self.assertRaises(RuntimeError):
+                validate_bot_token(bad)
 
 
 if __name__ == "__main__":

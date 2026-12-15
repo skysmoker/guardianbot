@@ -77,12 +77,6 @@ def load_settings() -> Settings:
     # .env лежит в корне проекта; в контейнере он передаётся как env_file
     load_dotenv(override=False)
 
-    bot_token = (os.getenv("TELEGRAM_BOT_TOKEN") or "").strip()
-    if not bot_token:
-        raise RuntimeError("TELEGRAM_BOT_TOKEN is not set")
-    if "change-me" in bot_token:
-        raise RuntimeError("TELEGRAM_BOT_TOKEN still has the placeholder value")
-
     database = DatabaseConfig(
         host=os.getenv("POSTGRES_HOST", "guardianbot-postgres"),
         port=_env_int("POSTGRES_PORT", 5432),
@@ -94,9 +88,19 @@ def load_settings() -> Settings:
         raise RuntimeError("POSTGRES_PASSWORD is not set properly")
 
     return Settings(
-        bot_token=bot_token,
+        bot_token=(os.getenv("TELEGRAM_BOT_TOKEN") or "").strip(),
         app_env=os.getenv("APP_ENV", "production"),
         log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
         admin_ids=parse_admin_ids(os.getenv("ADMIN_IDS")),
         database=database,
     )
+
+
+def validate_bot_token(token: str) -> str:
+    """Проверяет, что токен Telegram задан и не является заглушкой."""
+    value = (token or "").strip()
+    if not value:
+        raise RuntimeError("TELEGRAM_BOT_TOKEN is not set")
+    if "change-me" in value:
+        raise RuntimeError("TELEGRAM_BOT_TOKEN still has the placeholder value")
+    return value
