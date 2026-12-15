@@ -1,4 +1,4 @@
-"""Обработчики Telegram-команд GuardianBot (этап 3: /start, /help, /status, /stats)."""
+"""Обработчики Telegram-команд GuardianBot (этап 3: /start, /help, /status, /stats, /purge)."""
 
 from __future__ import annotations
 
@@ -40,6 +40,7 @@ except ImportError:  # pragma: no cover
 
 from app import __version__
 from app.middlewares.admin import is_admin
+from app.services.members import TELEGRAM_STATUS_MAP
 from app.services.messages import extract_features
 from app.services.status import StatusService
 
@@ -63,6 +64,14 @@ _SERVICE_CONTENT = {
     "chat_shared",
     "users_shared",
 }
+
+# Типы чатов, которые учитываются: только группы и супергруппы.
+# Личные диалоги, каналы и прочее в members/messages НЕ попадают.
+_GROUP_CHAT_TYPES = {"group", "supergroup"}
+
+
+def _is_group_chat(chat) -> bool:
+    return getattr(chat, "type", None) in _GROUP_CHAT_TYPES
 
 
 @router.message(Command("start"))
@@ -88,7 +97,8 @@ async def cmd_help(message: Message) -> None:
         "/start — приветствие и список команд\n"
         "/help — эта справка\n"
         "/status — состояние бота и подключения к PostgreSQL (только администраторы)\n"
-        "/stats — статистика участников и сообщений (только администраторы)\n\n"
+        "/stats — статистика участников и сообщений (только администраторы)\n"
+        "/purge [дней] — очистка устаревших метаданных (только администраторы)\n\n"
         f"Версия: {__version__}",
         parse_mode="HTML",
     )
@@ -124,8 +134,9 @@ async def cmd_stats(message: Message, stats_service) -> None:
 async def cmd_purge(message: Message, message_service) -> None:
     """Ручная очистка устаревших метаданных (администратор).
 
-    /purge [дней] — удаляет метаданные сообщений старше N дней (по умолчанию 30)
-    и сводку повторов с последнего появления. Полный текст сообщений не хранится.
+    /purge [дней] — удаляет метаданные сообщений и сводку повторов старше N дней
+    (по умолчанию 30), а также member_events старше 90 дней (политика хранения).
+    Полный текст сообщений не хранится.
     """
     user = message.from_user
     user_id = user.id if user else 0
@@ -142,21 +153,28 @@ async def cmd_purge(message: Message, message_service) -> None:
             await message.answer("Использование: /purge [дней] (целое число)")
             return
     logger.info("Command /purge days=%s from admin user_id=%s", days, user_id)
-    deleted_messages, deleted_hashes = await message_service.purge_old(days)
+    result = await message_service.purge_old(days)
+    deleted_messages, deleted_hashes = result[0], result[1]
+    deleted_events = result[2] if len(result) > 2 else 0
     await message.answer(
-        f"🧹 Очистка завершена (старше {days} дн.):\n"
+        f"🧹 Очистка завершена (сообщения/повторы старше {days} дн., события старше 90 дн.):\n"
         f"Удалено сообщений (метаданных): {deleted_messages}\n"
-        f"Удалено записей повторов: {deleted_hashes}"
+        f"Удалено записей повторов: {deleted_hashes}\n"
+        f"Удалено событий участников: {deleted_events}"
     )
 
 
 @router.message()
 async def on_group_message(message: Message) -> None:
-    """Учёт сообщений и участников из групп и личных диалогов (без модерации, этап 3).
+    """Учёт сообщений и участников ТОЛЬКО из групп и супергрупп (без модерации, этап 3).
 
-    - обновляет сведения об отправителе (members);
-    - сохраняет метаданные сообщения и признаки (messages, message_hashes);
-    - защита от повторной обработки одного и того же сообщения — на уровне БД.
+    - личные сообщения (chat.type = private), каналы и прочие чаты не учитываются;
+    - запись сообщения, участника (message_count) и сводки повторов выполняется
+      атомарно в MessageRepository.record() (SQL-функция record_message);
+    - повторная доставка одного и того же сообщения ничего не меняет;
+    - статус участника активностью не меняется;
+    - служебные сообщения Telegram не пишутся в messages (вход участника
+      обрабатывается отдельно: members + member_events).
 
     Сервисы хранятся на объекте бота (bot._gb_member_service / bot._gb_message_service),
     чтобы не конфликтовать с именованными параметрами aiogram-фильтров.
@@ -164,6 +182,18 @@ async def on_group_message(message: Message) -> None:
     user = message.from_user
     chat = message.chat
     bot = message.bot
+
+    if not _is_group_chat(chat):
+        logger.debug(
+            "Non-group message ignored: chat_id=%s chat_type=%s user_id=%s",
+            getattr(chat, "id", "?"), getattr(chat, "type", "?"), getattr(user, "id", "?"),
+        )
+        return
+
+    # Боты-отправители не регистрируются в members и не учитываются в messages.
+    if user is not None and getattr(user, "is_bot", False):
+        logger.debug("Bot message ignored: chat_id=%s user_id=%s", chat.id, user.id)
+        return
 
     # Служебные сообщения Telegram (вход/выход участников, закреп, смена названия и т.п.)
     # не являются контентом участника. Вход участников обрабатывается отдельно; полный
@@ -177,16 +207,7 @@ async def on_group_message(message: Message) -> None:
     text = message.text or ""
     member_service = getattr(bot, "_gb_member_service", None) if bot else None
     message_service = getattr(bot, "_gb_message_service", None) if bot else None
-
-    if user is not None and not user.is_bot and member_service is not None:
-        await member_service.upsert_activity(
-            user_id=user.id,
-            username=user.username,
-            first_name=user.first_name,
-            last_name=user.last_name,
-            is_message=True,
-        )
-
+    user_id = user.id if user is not None else None
     features = extract_features(message)
     is_new = None
     if message_service is not None:
@@ -196,13 +217,26 @@ async def on_group_message(message: Message) -> None:
         is_new = await message_service.record(
             message_id=message.message_id,
             chat_id=chat.id,
-            user_id=user.id if user else None,
+            user_id=user_id,
             date=date,
             features=features,
+            username=user.username if user is not None else None,
+            first_name=user.first_name if user is not None else None,
+            last_name=user.last_name if user is not None else None,
+        )
+    elif user is not None and member_service is not None:
+        # Резервный режим без сервиса сообщений (не используется в рабочем боте):
+        # учитываем только активность без счётчика сообщений.
+        await member_service.upsert_activity(
+            user_id=user.id,
+            username=user.username,
+            first_name=user.first_name,
+            last_name=user.last_name,
+            is_message=False,
         )
     logger.info(
         "Message from user_id=%s chat_id=%s chat_type=%s message_id=%s type=%s links=%s is_new=%s len=%s",
-        user.id if user else "?",
+        user_id if user_id is not None else "?",
         chat.id,
         chat.type,
         message.message_id,
@@ -215,6 +249,8 @@ async def on_group_message(message: Message) -> None:
 
 def _status_value(member_obj) -> str | None:
     """Статус участника из объекта ChatMember (строка или enum — приводится к строке)."""
+    if member_obj is None:
+        return None
     status = getattr(member_obj, "status", None)
     if status is None:
         return None
@@ -223,6 +259,8 @@ def _status_value(member_obj) -> str | None:
 
 async def on_new_chat_members(message: Message) -> None:
     """Новые участники группы: регистрируем в members и фиксируем событие join."""
+    if not _is_group_chat(message.chat):
+        return
     members = getattr(message, "new_chat_members", None) or []
     if not members:
         return
@@ -249,14 +287,30 @@ async def on_new_chat_members(message: Message) -> None:
 
 @router.chat_member()
 async def on_chat_member_updated(event: ChatMemberUpdated) -> None:
-    """Изменение статуса участника в группе (уход -> status='left', возврат -> 'active')."""
-    new_status = (
-        _status_value(getattr(event, "new_chat_member", None))
-        or str(getattr(getattr(event, "new_chat_member", None), "status", None) or "").lower()
-        or _status_value(getattr(event, "old_chat_member", None))
-    )
+    """Изменение статуса участника в группе по событиям Telegram (chat_member).
+
+    Соответствие статусов Telegram -> members:
+      creator / administrator / member -> active
+      restricted -> restricted
+      left       -> left
+      kicked     -> kicked (бан/исключение)
+    Событие member_events фиксируется при входе (join), уходе (leave) и кике (kicked).
+    """
+    chat = getattr(event, "chat", None)
+    if chat is not None and not _is_group_chat(chat):
+        return
+    new_member = getattr(event, "new_chat_member", None)
+    old_member = getattr(event, "old_chat_member", None)
+    old_status = _status_value(old_member)
+    new_status = _status_value(new_member)
+    if new_status is None:
+        return
+    mapped = TELEGRAM_STATUS_MAP.get(new_status)
+    if mapped is None:
+        logger.debug("Unknown Telegram member status ignored: %s", new_status)
+        return
     by_user = getattr(event, "from_user", None)
-    target = getattr(getattr(event, "new_chat_member", None), "user", None) or getattr(getattr(event, "old_chat_member", None), "user", None)
+    target = getattr(new_member, "user", None) or getattr(old_member, "user", None)
     bot = event.bot
     member_service = getattr(bot, "_gb_member_service", None) if bot else None
     if member_service is None or target is None:
@@ -264,15 +318,19 @@ async def on_chat_member_updated(event: ChatMemberUpdated) -> None:
     date = getattr(event, "date", None)
     if date is not None and getattr(date, "tzinfo", None) is None:
         date = date.replace(tzinfo=timezone.utc)
-    if new_status == "left":
-        await member_service.set_status(target.id, "left")
-        await member_service.record_member_event(event.chat.id, target.id, "leave", date)
-    elif new_status == "member":
-        await member_service.set_status(target.id, "active")
+    await member_service.set_status(target.id, mapped)
+    if new_status == "kicked":
+        await member_service.record_member_event(chat.id, target.id, "kicked", date)
+    elif new_status == "left" and old_status != "left":
+        await member_service.record_member_event(chat.id, target.id, "leave", date)
+    elif new_status in ("member", "restricted", "creator", "administrator") and old_status in ("left", "kicked"):
+        await member_service.record_member_event(chat.id, target.id, "join", date)
     logger.info(
-        "Chat member updated: chat_id=%s user_id=%s new_status=%s by_user_id=%s",
-        event.chat.id,
+        "Chat member updated: chat_id=%s user_id=%s old_status=%s new_status=%s mapped=%s by_user_id=%s",
+        getattr(chat, "id", "?"),
         target.id,
+        old_status,
         new_status,
+        mapped,
         getattr(by_user, "id", "?"),
     )

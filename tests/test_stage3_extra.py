@@ -1,4 +1,4 @@
-"""Юнит-тесты этапа 3 (дополнительно): /stats для админа, /purge, feature-детали."""
+"""Юнит-тесты этапа 3 (дополнительно): /stats для админа, /purge, признаки сообщений."""
 from __future__ import annotations
 
 import asyncio
@@ -38,8 +38,9 @@ class AdminCommandsTest(unittest.TestCase):
 
         db = FakeDB(now=datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc))
         now = db.now
-        run(MemberRepository(db).upsert_activity(1, "a", "A", None))
-        run(MessageRepository(db).record(1, -5, 1, now, extract_features(FakeMessage(text="hello"))))
+        run(MemberRepository(db).upsert_activity(1, "a", "A", None, is_message=False))
+        run(MessageRepository(db).record(1, -5, 1, now, extract_features(FakeMessage(text="hello")),
+                                         username="a", first_name="A"))
         svc = StatsService(db)
 
         class U:
@@ -78,11 +79,13 @@ class AdminCommandsTest(unittest.TestCase):
 
             async def purge_old(self, days):
                 MsgSvc.called = days
-                return (3, 2)
+                return (3, 2, 5)
 
         run(cmd_purge(M(), MsgSvc()))
         self.assertEqual(MsgSvc.called, 7)
         self.assertIn("Удалено сообщений (метаданных): 3", M.answers[0])
+        self.assertIn("Удалено записей повторов: 2", M.answers[0])
+        self.assertIn("Удалено событий участников: 5", M.answers[0])
 
         class U2:
             id = 999
@@ -102,30 +105,37 @@ class AdminCommandsTest(unittest.TestCase):
 
 
 class FeaturesDetailTest(unittest.TestCase):
-    def test_text_link_entity(self) -> None:
+    def test_text_link_entity_host_only(self) -> None:
         class Ent:
             type = "text_link"
-            url = "https://t.me/channel"
+            url = "https://t.me/channel/some_post?secret=1#frag"
 
         f = extract_features(FakeMessage(text="жми сюда", entities=[Ent()]))
         self.assertTrue(f.has_links)
         self.assertEqual(f.link_count, 1)
-        self.assertEqual(f.links_preview, "https://t.me/channel")
+        self.assertEqual(f.links_hosts, "t.me")
 
-    def test_media_file_id(self) -> None:
+    def test_media_type_without_file_id(self) -> None:
         class Doc:
             file_id = "BQACAgIAAxkBAA"
 
         f = extract_features(FakeMessage(document=Doc(), caption="файл"))
         self.assertEqual(f.message_type, "document")
-        self.assertEqual(f.media_file_id, "BQACAgIAAxkBAA")
+        self.assertFalse(hasattr(f, "media_file_id"))
 
-    def test_many_links_capped(self) -> None:
-        text = " ".join(f"https://example.com/{i}" for i in range(25))
+    def test_many_links_hosts_capped(self) -> None:
+        text = " ".join(f"https://host{i}.example.com/path{i}?q={i}" for i in range(25))
         f = extract_features(FakeMessage(text=text))
         self.assertEqual(f.link_count, 25)
-        self.assertLessEqual(len(f.links_preview), 500)
-        self.assertEqual(len(f.links_preview.split(",")), 10)
+        self.assertLessEqual(len(f.links_hosts), 500)
+        hosts = f.links_hosts.split(",")
+        self.assertEqual(len(hosts), 10)  # только 10 хостов, без путей/query
+
+    def test_mentions_count_without_names(self) -> None:
+        f = extract_features(FakeMessage(text="привет @alice и @bob @alice"))
+        self.assertTrue(f.has_mentions)
+        self.assertEqual(f.mention_count, 2)
+        self.assertFalse(hasattr(f, "mentions_preview"))
 
 
 if __name__ == "__main__":

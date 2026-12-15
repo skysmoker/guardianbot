@@ -1,4 +1,9 @@
-"""Учёт сообщений из групп: метаданные, признаки ссылок, повторы."""
+"""Учёт сообщений из групп: метаданные, признаки ссылок, повторы.
+
+Персональные данные: полный текст сообщений, полные URL (путь/query) и
+media_file_id не хранятся. Вместо ссылок сохраняется только хост (links_hosts),
+вместо упоминаний — только количество (mention_count).
+"""
 
 from __future__ import annotations
 
@@ -8,14 +13,14 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Optional
+from urllib.parse import urlparse
 
 logger = logging.getLogger("guardianbot.messages")
 
 URL_RE = re.compile(r"(https?://|www\.|t\.me/|telegram\.me/)", re.IGNORECASE)
-MENTION_RE = re.compile(r"(^|\s)@[A-Za-z0-9_]{3,}")
 MAX_TEXT_FOR_HASH = 4096
 MAX_LINKS_PER_MESSAGE = 10
-MAX_MENTIONS_PER_MESSAGE = 10
+MAX_HOSTS_PER_MESSAGE = 10
 
 
 @dataclass(frozen=True)
@@ -28,9 +33,7 @@ class MessageFeatures:
     text_sha256: Optional[str]
     link_count: int = 0
     mention_count: int = 0
-    links_preview: str = ""
-    mentions_preview: str = ""
-    media_file_id: Optional[str] = None
+    links_hosts: str = ""
 
 
 def normalize_text(text: Optional[str]) -> str:
@@ -45,6 +48,22 @@ def text_hash(text: Optional[str]) -> Optional[str]:
     if not normalized:
         return None
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
+def link_host(url: str) -> Optional[str]:
+    """Хост ссылки без схемы, пути, query и fragment; None если не разобрать."""
+    raw = (url or "").strip()
+    if not raw:
+        return None
+    candidate = raw if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", raw) else "http://" + raw.lstrip("/")
+    try:
+        host = urlparse(candidate).hostname
+    except ValueError:
+        return None
+    if not host:
+        return None
+    host = host.lower().strip(".")
+    return host[:120] or None
 
 
 def detect_message_type(message: Any) -> str:
@@ -112,23 +131,15 @@ def extract_features(message: Any) -> MessageFeatures:
         or getattr(message, "forward_from", None)
         or getattr(message, "forward_from_chat", None)
     )
-    # Для будущей модерации: только уникальные ссылки/упоминания в ограниченном объёме,
-    # а не полный текст сообщения.
-    # Лимиты на случай спам-сообщений с большим числом ссылок/упоминаний
-    uniq_links = list(dict.fromkeys(l.strip() for l in all_links if l.strip()))[:MAX_LINKS_PER_MESSAGE]
-    uniq_mentions = list(dict.fromkeys(m.strip().lower() for m in mention_names if m.strip()))[:MAX_MENTIONS_PER_MESSAGE]
-    media_file_id = None
-    for attr in ("photo", "video", "animation", "document", "audio", "voice", "sticker"):
-        value = getattr(message, attr, None)
-        if not value:
-            continue
-        if isinstance(value, (list, tuple)):
-            item = value[-1] if value else None
-            media_file_id = getattr(item, "file_id", None)
-        else:
-            media_file_id = getattr(value, "file_id", None)
-        if media_file_id:
-            break
+    # Для будущей модерации достаточно количества и хостов ссылок (без пути/query)
+    # и количества упоминаний (без имён). Лимит хостов — MAX_HOSTS_PER_MESSAGE.
+    hosts: list[str] = []
+    for raw in all_links:
+        host = link_host(raw)
+        if host:
+            hosts.append(host)
+    uniq_hosts = list(dict.fromkeys(hosts))[:MAX_HOSTS_PER_MESSAGE]
+    uniq_mentions = list(dict.fromkeys(m for m in mention_names if m))
     return MessageFeatures(
         message_type=message_type,
         text_length=len(text or ""),
@@ -136,20 +147,22 @@ def extract_features(message: Any) -> MessageFeatures:
         has_mentions=has_mentions,
         has_forward=has_forward,
         text_sha256=text_hash(text),
-        link_count=len(list(dict.fromkeys(l.strip() for l in all_links if l.strip()))),
-        mention_count=len(list(dict.fromkeys(m.strip().lower() for m in mention_names if m.strip()))),
-        links_preview=",".join(uniq_links)[:500],
-        mentions_preview=",".join(uniq_mentions)[:300],
-        media_file_id=media_file_id,
+        link_count=len(list(dict.fromkeys(l for l in all_links if l.strip()))),
+        mention_count=len(uniq_mentions),
+        links_hosts=",".join(uniq_hosts)[:500],
     )
 
 
 class MessageRepository:
     """Сохраняет метаданные сообщений и признаки повторов.
 
-    Дублирование обрабатывается на уровне БД: UNIQUE (chat_id, message_id)
-    защищает от повторной обработки одного и того же сообщения при повторной
-    доставке апдейта. Повторы текста отслеживаются в message_hashes.
+    Запись сообщения, участника (message_count) и сводки повторов выполняется
+    ОДНОЙ транзакцией через SQL-функцию record_message() (миграция 005):
+      - повторная доставка (chat_id, message_id уже есть) ничего не меняет;
+      - message_count увеличивается только при фактической регистрации нового
+        сообщения;
+      - статус участника активностью не меняется;
+      - при ошибке любая часть откатывается целиком.
     """
 
     def __init__(self, database: Any) -> None:
@@ -162,56 +175,44 @@ class MessageRepository:
         user_id: Optional[int],
         date: datetime,
         features: MessageFeatures,
+        username: Optional[str] = None,
+        first_name: Optional[str] = None,
+        last_name: Optional[str] = None,
     ) -> bool:
-        """Записывает сообщение. Возвращает True, если сообщение новое.
+        """Атомарно записывает сообщение. Возвращает True, если сообщение новое.
 
-        При повторной доставке (тот же chat_id+message_id) запись не создаётся
-        и счётчики не увеличиваются.
+        При повторной доставке (тот же chat_id+message_id) запись не создаётся,
+        счётчики участника и сводка повторов не меняются.
         """
         query = (
-            "INSERT INTO messages (message_id, chat_id, user_id, date, message_type, "
-            "    has_links, has_mentions, has_forward, text_length, text_sha256, "
-            "    link_count, mention_count, links_preview, mentions_preview, media_file_id, "
-            "    is_duplicate, duplicate_of) "
-            "VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, FALSE, NULL) "
-            "ON CONFLICT (chat_id, message_id) DO NOTHING "
-            "RETURNING id"
+            "SELECT new_message, was_duplicate FROM record_message("
+            " $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)"
         )
-        new_id = await self._db.fetchval(
-            query,
-            message_id, chat_id, user_id, date, features.message_type,
-            features.has_links, features.has_mentions, features.has_forward,
-            features.text_length, features.text_sha256,
-            features.link_count, features.mention_count,
-            features.links_preview or None, features.mentions_preview or None,
-            features.media_file_id,
-        )
-        if new_id is None:
+        try:
+            row = await self._db.fetchrow(
+                query,
+                message_id, chat_id, user_id, date, features.message_type,
+                features.has_links, features.has_mentions, features.has_forward,
+                features.text_length, features.text_sha256,
+                features.link_count, features.mention_count,
+                features.links_hosts or None,
+                username, first_name, last_name,
+            )
+        except Exception as exc:  # noqa: BLE001
+            # Функция недоступна (БД ещё не мигрирована) — не рискуем согласованностью
+            # и не пишем частично: ошибка пробрасывается, aiogram повторит апдейт.
+            logger.error(
+                "record_message() failed for chat_id=%s message_id=%s: %s",
+                chat_id, message_id, exc,
+            )
+            raise
+        if row is None:
             logger.debug("Duplicate update ignored: chat_id=%s message_id=%s", chat_id, message_id)
             return False
-
-        # Признак повтора: уже встречался тот же хеш в этом чате от этого пользователя
-        if features.text_sha256 and user_id is not None:
-            summary = await self._db.fetchrow(
-                "INSERT INTO message_hashes (chat_id, user_id, text_sha256, repeat_count, "
-                "    first_message_id, last_message_id, first_seen_at, last_seen_at) "
-                "VALUES ($1, $2, $3, 1, $4, $4, now(), now()) "
-                "ON CONFLICT (chat_id, user_id, text_sha256) DO UPDATE SET "
-                "    repeat_count = message_hashes.repeat_count + 1, "
-                "    last_message_id = EXCLUDED.last_message_id, "
-                "    last_seen_at = now() "
-                "RETURNING repeat_count, first_message_id",
-                chat_id, user_id, features.text_sha256, message_id,
-            )
-            if summary is not None and int(summary["repeat_count"]) > 1:
-                first_msg_id = summary.get("first_message_id")
-                await self._db.execute(
-                    "UPDATE messages SET is_duplicate = TRUE, duplicate_of = "
-                    "  (SELECT id FROM messages WHERE chat_id = $1 AND message_id = $2) "
-                    "WHERE id = $3",
-                    chat_id, first_msg_id, new_id,
-                )
-        return True
+        is_new = bool(row["new_message"])
+        if not is_new:
+            logger.debug("Duplicate update ignored: chat_id=%s message_id=%s", chat_id, message_id)
+        return is_new
 
     async def count(self) -> int:
         return int(await self._db.fetchval("SELECT count(*) FROM messages"))
@@ -226,17 +227,27 @@ class MessageRepository:
     async def last_message_date(self) -> Optional[datetime]:
         return await self._db.fetchval("SELECT max(date) FROM messages")
 
-    async def purge_old(self, retention_days: int = 30) -> tuple[int, int]:
-        """Удаляет метаданные сообщений старше retention_days и устаревшую сводку повторов.
+    async def purge_old(
+        self, retention_days: int = 30, event_retention_days: int = 90,
+    ) -> tuple[int, int, int]:
+        """Удаляет устаревшие метаданные сообщений, сводку повторов и member_events.
 
-        Вызывает SQL-функцию purge_old_data() из миграции 003 (атомарно в одном запросе).
-        Возвращает (удалено сообщений, удалено записей повторов).
+        Сроки (политика хранения):
+          - messages (created_at) — retention_days (по умолчанию 30);
+          - message_hashes (last_seen_at) — retention_days (по умолчанию 30);
+          - member_events (created_at) — event_retention_days (по умолчанию 90).
+        members не очищается автоматически.
+        Вызывает SQL-функцию purge_old_data() (один запрос, одна транзакция).
+        Возвращает (удалено сообщений, удалено записей повторов, удалено событий).
         """
         days = max(1, int(retention_days))
+        event_days = max(1, int(event_retention_days))
         try:
-            row = await self._db.fetchrow("SELECT * FROM purge_old_data($1)", days)
+            row = await self._db.fetchrow("SELECT * FROM purge_old_data($1, $2)", days, event_days)
             if row is not None:
-                return int(row["deleted_messages"]), int(row["deleted_hashes"])
+                keys = row.keys() if hasattr(row, "keys") else row
+                deleted_events = int(row["deleted_member_events"]) if "deleted_member_events" in keys else 0
+                return int(row["deleted_messages"]), int(row["deleted_hashes"]), deleted_events
         except Exception:  # noqa: BLE001 - fallback, если функция недоступна
             logger.warning("purge_old_data() unavailable, using direct DELETE", exc_info=True)
         cutoff_sql = "now() - make_interval(days => $1)"
@@ -248,4 +259,8 @@ class MessageRepository:
             f"WITH del AS (DELETE FROM message_hashes WHERE last_seen_at < {cutoff_sql} RETURNING 1) "
             "SELECT count(*) FROM del", days,
         ) or 0)
-        return deleted_messages, deleted_hashes
+        deleted_events = int(await self._db.fetchval(
+            f"WITH del AS (DELETE FROM member_events WHERE created_at < {cutoff_sql} RETURNING 1) "
+            "SELECT count(*) FROM del", event_days,
+        ) or 0)
+        return deleted_messages, deleted_hashes, deleted_events

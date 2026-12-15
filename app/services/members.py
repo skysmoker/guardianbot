@@ -8,6 +8,20 @@ from typing import Any, Optional
 
 logger = logging.getLogger("guardianbot.members")
 
+# Статусы участника. Меняются ТОЛЬКО событиями Telegram (chat_member) или
+# явными административными действиями (set_status); обычная активность их не трогает.
+MEMBER_STATUSES = ("active", "restricted", "banned", "kicked", "left")
+
+# Статусы Telegram ChatMember -> статус в members (для chat_member-апдейтов)
+TELEGRAM_STATUS_MAP = {
+    "creator": "active",
+    "administrator": "active",
+    "member": "active",
+    "restricted": "restricted",
+    "left": "left",
+    "kicked": "kicked",
+}
+
 
 @dataclass(frozen=True)
 class Member:
@@ -25,7 +39,9 @@ class MemberRepository:
     """Регистрация и обновление участников.
 
     При повторном появлении пользователя обновляются username, имя, фамилия,
-    дата последней активности и счётчик сообщений. first_seen_at не меняется.
+    дата последней активности и счётчик сообщений (только при is_message=True).
+    first_seen_at не меняется. Статус существующего участника активностью не
+    меняется: только событиями Telegram или явными административными действиями.
     """
 
     def __init__(self, database: Any) -> None:
@@ -44,6 +60,8 @@ class MemberRepository:
         is_message=True увеличивает message_count (обычное сообщение);
         для команд/service-событий передаётся False — активность и username
         обновляются, счётчик сообщений не меняется.
+        Новый участник создаётся со статусом 'active'; статус существующего
+        (restricted, banned, kicked, left) НЕ изменяется.
         """
         query = (
             "INSERT INTO members (user_id, username, first_name, last_name, "
@@ -54,8 +72,7 @@ class MemberRepository:
             "    first_name = EXCLUDED.first_name, "
             "    last_name = EXCLUDED.last_name, "
             "    last_activity_at = now(), "
-            "    message_count = members.message_count + $5, "
-            "    status = CASE WHEN members.status = 'banned' THEN 'banned' ELSE 'active' END"
+            "    message_count = members.message_count + $5"
         )
         await self._db.execute(query, user_id, username, first_name, last_name, 1 if is_message else 0)
         logger.debug(
@@ -68,8 +85,11 @@ class MemberRepository:
         await self.upsert_activity(user_id, username, first_name, last_name, is_message=False)
 
     async def set_status(self, user_id: int, status: str) -> None:
-        """Обновляет статус участника (active/restricted/banned/left)."""
-        if status not in ("active", "restricted", "banned", "left"):
+        """Обновляет статус участника (active/restricted/banned/kicked/left).
+
+        Вызывается только из обработчика chat_member или явных админ-действий.
+        """
+        if status not in MEMBER_STATUSES:
             raise ValueError(f"invalid member status: {status}")
         await self._db.execute(
             "UPDATE members SET status = $1 WHERE user_id = $2", status, user_id,
@@ -78,7 +98,7 @@ class MemberRepository:
     async def record_member_event(
         self, chat_id: int, user_id: Optional[int], event_type: str, event_date: Any,
     ) -> None:
-        """Фиксирует событие участия (join/leave) для аудита статусов."""
+        """Фиксирует событие участия (join/leave/kicked/...) для аудита статусов."""
         query = (
             "INSERT INTO member_events (chat_id, user_id, event_type, event_date) "
             "VALUES ($1, $2, $3, $4) "

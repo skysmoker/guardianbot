@@ -1,4 +1,4 @@
-"""Тесты этапа 3: участники, сообщения, дублирование, статистика, доступ."""
+"""Тесты этапа 3 (базовые): участники, сообщения, дублирование, статистика, доступ."""
 
 from __future__ import annotations
 
@@ -51,7 +51,6 @@ class MemberRepositoryTest(unittest.TestCase):
         repo = MemberRepository(db)
         run(repo.upsert_activity(102, "oldname", "Old", "Name"))
         first_seen = run(repo.get(102)).first_seen_at
-        # Пользователь сменил username и имя
         run(repo.upsert_activity(102, "newname", "New", "Person"))
         member = run(repo.get(102))
         self.assertEqual(member.username, "newname")
@@ -59,6 +58,7 @@ class MemberRepositoryTest(unittest.TestCase):
         self.assertEqual(member.last_name, "Person")
         self.assertEqual(member.first_seen_at, first_seen)
         self.assertEqual(member.message_count, 2)
+        self.assertEqual(member.status, "active")
 
     def test_touch_does_not_increment_messages(self) -> None:
         db = FakeDB()
@@ -68,11 +68,11 @@ class MemberRepositoryTest(unittest.TestCase):
         member = run(repo.get(103))
         self.assertEqual(member.message_count, 0)
         self.assertEqual(member.username, "u2")
+        self.assertEqual(member.status, "active")
 
     def test_bot_not_registered(self) -> None:
         db = FakeDB()
         repo = MemberRepository(db)
-        # боты не пишутся: хендлер проверяет user.is_bot, но dot here: счётчик members = 0
         self.assertEqual(run(repo.count()), 0)
 
 
@@ -94,9 +94,11 @@ class MessageRepositoryTest(unittest.TestCase):
         repo = MessageRepository(db)
         features = extract_features(FakeMessage(text="same text"))
         now = datetime.now(timezone.utc)
-        self.assertTrue(run(repo.record(5, -100, 101, now, features)))
-        self.assertFalse(run(repo.record(5, -100, 101, now, features)))
+        self.assertTrue(run(repo.record(5, -100, 101, now, features, username="u", first_name="U")))
+        self.assertFalse(run(repo.record(5, -100, 101, now, features, username="u", first_name="U")))
         self.assertEqual(run(repo.count()), 1)
+        # message_count не увеличился при повторной доставке
+        self.assertEqual(db.members[101]["message_count"], 1)
 
     def test_repeated_text_marks_duplicate(self) -> None:
         db = FakeDB()
@@ -122,28 +124,29 @@ class MessageRepositoryTest(unittest.TestCase):
 
     def test_stats_counts(self) -> None:
         db = FakeDB(now=datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc))
-        members = MemberRepository(db)
-        messages = MessageRepository(db)
         now = db.now
-        run(members.upsert_activity(1, "a", "A", None))
-        run(members.upsert_activity(2, "b", "B", None))
         # Старый участник (48 часов назад) — не новый за сутки
         db.members[3] = {"user_id": 3, "username": "c", "first_name": "C", "last_name": None,
                          "first_seen_at": now - 2 * DAY, "last_activity_at": now - 2 * DAY,
                          "message_count": 1, "status": "active"}
-        # Сообщения: одно свежее, одно старое, одно дубль по id
-        run(messages.record(1, -1, 1, now - timedelta(hours=1), extract_features(FakeMessage(text="hi"))))
-        run(messages.record(1, -1, 1, now - timedelta(hours=1), extract_features(FakeMessage(text="hi"))))
-        run(messages.record(2, -1, 1, now - 2 * DAY, extract_features(FakeMessage(text="old"))))
+        # Участники создаются при фактической регистрации сообщений
+        run(MessageRepository(db).record(1, -1, 1, now - timedelta(hours=1), extract_features(FakeMessage(text="hi")),
+                                         username="a", first_name="A"))
+        run(MessageRepository(db).record(1, -1, 1, now - timedelta(hours=1), extract_features(FakeMessage(text="hi")),
+                                         username="a", first_name="A"))
+        run(MessageRepository(db).record(2, -1, 1, now - 2 * DAY, extract_features(FakeMessage(text="old")),
+                                         username="a", first_name="A"))
+        run(MessageRepository(db).record(3, -1, 2, now, extract_features(FakeMessage(text="b")),
+                                         username="b", first_name="B"))
         stats = run(StatsService(db).collect())
         self.assertEqual(stats.members, 3)
-        self.assertEqual(stats.messages, 2)
-        self.assertEqual(stats.messages_24h, 1)
+        self.assertEqual(stats.messages, 3)
+        self.assertEqual(stats.messages_24h, 2)
         self.assertEqual(stats.new_members_24h, 2)
         self.assertEqual(stats.active_members_24h, 2)
         text = StatsService(db).render(stats)
         self.assertIn("Зарегистрированных участников: 3", text)
-        self.assertIn("Обработано сообщений: 2", text)
+        self.assertIn("Обработано сообщений: 3", text)
         self.assertIn("активных", text.lower())
 
 
@@ -263,9 +266,10 @@ class GroupMessageHandlerTest(unittest.TestCase):
         self.assertEqual(member.message_count, 1)
         self.assertEqual(run(messages.count()), 1)
         self.assertTrue(db.messages[(-100123, 77)]["has_links"])
-        # Повторная доставка того же апдейта не создаёт дубль
+        # Повторная доставка того же апдейта не создаёт дубль и не увеличивает message_count
         run(on_group_message(FakeMsg()))
         self.assertEqual(run(messages.count()), 1)
+        self.assertEqual(run(members.get(555)).message_count, 1)
 
     def test_group_join_event_and_leave_status(self) -> None:
         from app.handlers.commands import on_chat_member_updated, on_group_message
@@ -317,7 +321,6 @@ class GroupMessageHandlerTest(unittest.TestCase):
             user = FakeUser()
             status = "left"
 
-
         class ChatMemberEvent:
             from_user = FakeUser()
             new_chat_member = MemberObj()
@@ -345,15 +348,19 @@ class GroupMessageHandlerTest(unittest.TestCase):
         db = FakeDB()
         repo = MessageRepository(db)
         now = datetime.now(timezone.utc)
-        f = extract_features(FakeMessage(text="Смотри https://example.com и @alice @Bob"))
+        f = extract_features(FakeMessage(text="Смотри https://example.com/path?x=1 и @alice @Bob"))
         self.assertEqual(f.link_count, 1)
         self.assertEqual(f.mention_count, 2)
-        self.assertEqual(f.links_preview, "https://example.com")
+        self.assertEqual(f.links_hosts, "example.com")  # только хост, без пути/query
         run(repo.record(10, -7, 1, now, f))
         m = db.messages[(-7, 10)]
         self.assertEqual(m["link_count"], 1)
         self.assertEqual(m["mention_count"], 2)
-        self.assertEqual(m["mentions_preview"], "alice,bob")
+        self.assertEqual(m["links_hosts"], "example.com")
+        # полные URL/упоминания/media_file_id не хранятся
+        self.assertNotIn("links_preview", m)
+        self.assertNotIn("mentions_preview", m)
+        self.assertNotIn("media_file_id", m)
 
 
 if __name__ == "__main__":

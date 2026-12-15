@@ -87,32 +87,46 @@
 
 | Шаг | Статус | Результат |
 |---|---|---|
-| 3.1 Учёт участников | Готово | `members` (`user_id`, `username`, `first_name`, `last_name`, `first_seen_at`, `last_activity_at`, `message_count`, `status`); upsert по `user_id` обновляет username/имя/фамилию и активность, `first_seen_at` не меняется; статус `left` по `chat_member` |
-| 3.2 Учёт сообщений | Готово | `messages` (метаданные, тип, признаки ссылок/упоминаний/пересылки, `text_sha256`, `is_duplicate`, `duplicate_of`, до 10 ссылок/упоминаний, `media_file_id`); `message_hashes` (сводка повторов); полный текст не хранится |
+| 3.1 Учёт участников | Готово | `members` (`user_id`, `username`, `first_name`, `last_name`, `first_seen_at`, `last_activity_at`, `message_count`, `status`); `first_seen_at` не меняется; `message_count` растёт только при фактической регистрации нового сообщения; статус (`active`/`restricted`/`banned`/`kicked`/`left`) меняется только событиями Telegram или явными админ-действиями, обычная активность его не трогает |
+| 3.2 Учёт сообщений | Готово | `messages` (метаданные, тип, признаки ссылок/упоминаний/пересылки, `text_sha256`, `is_duplicate`, `duplicate_of`, `link_count`/`mention_count`, до 10 хостов ссылок `links_hosts`); `message_hashes` (сводка повторов); полный текст, полные URL, имена упоминаний и `media_file_id` не хранятся; запись сообщения+участника+сводки атомарна (SQL-функция `record_message()`) |
 | 3.3 Статистика `/stats` | Готово | участники, обработанные сообщения, сообщения и активные участники за 24 ч, новые участники за 24 ч, дата последнего обработанного сообщения; доступ только `ADMIN_IDS` |
-| 3.4 Архитектура и миграции | Готово | SQL-миграции `001`–`004` в `docker/postgres-init/migrations/`, применяются при старте бота (`schema_migrations`); индексы по датам/чатам/пользователям/хешу/ссылкам; `UNIQUE (chat_id, message_id)`; Redis не добавлялся; БД и том не пересоздавались |
+| 3.4 Архитектура и миграции | Готово | SQL-миграции `001`–`005` в `docker/postgres-init/migrations/`, применяются при старте бота (`schema_migrations`); индексы; `UNIQUE (chat_id, message_id)`; `CHECK` статусов с `kicked`; Redis не добавлялся; БД и том не пересоздавались |
 | 3.5 Telegram Privacy Mode | Готово (документация) | Описано в `README.md`: Privacy Mode по умолчанию ограничивает получение сообщений групп (нужно выключить в BotFather — только по согласованию, или права администратора); `chat_member`-апдейты — при правах администратора |
-| 3.6 Тестирование | Готово | 31 unit-тест OK (локально и в образе); интеграционная проверка на реальном PostgreSQL пройдена; маркер сохранности данных пережил перезапуск контейнера бота; контрольный бэкап `guardianbot-20261215-095236.pgdump` создан |
+| 3.6 Тестирование | Готово | 61 unit-тест OK (локально и в образе); интеграционная проверка на реальном PostgreSQL пройдена; маркер сохранности данных пережил перезапуск контейнера бота; контрольные бэкапы созданы |
+
+### Корректировка этапа 3 (после проверки отчёта и кода)
+
+| Замечание | Исправление |
+|---|---|
+| Повторная доставка апдейта увеличивала `message_count` | Запись сообщения, участника (`message_count`) и сводки повторов перенесена в одну SQL-функцию `record_message()` (миграция `005`): `INSERT ... ON CONFLICT DO NOTHING`; при конфликте функция сразу возвращает `new_message=false` и ничего не меняет. Хендлер больше не вызывает `upsert_activity()` перед записью сообщения. |
+| `upsert_activity()` превращал `restricted`/`left` в `active` | Из `ON CONFLICT DO UPDATE` убрано изменение `status`; статус меняется только `set_status()` из обработчика `chat_member` или явных админ-действий. |
+| Статусы `chat_member` | Маппинг `TELEGRAM_STATUS_MAP`: `creator`/`administrator`/`member`→`active`, `restricted`→`restricted`, `left`→`left`, `kicked`→`kicked`; в `CHECK` добавлен `kicked`; события `join` (при входе/возврате), `leave` (при уходе), `kicked` пишутся в `member_events`. |
+| Личные сообщения учитывались | `on_group_message()` и `on_chat_member_updated()` учитывают только `chat.type` ∈ {`group`, `supergroup`}; личные чаты, каналы и служебное игнорируются; сообщения ботов игнорируются. |
+| `purge_old_data()` не удалял `member_events` | `purge_old_data(msg_retention_days DEFAULT 30, event_retention_days DEFAULT 90)` в одной транзакции удаляет устаревшие `messages` (`created_at`), `message_hashes` (`last_seen_at`), `member_events` (`created_at`) и возвращает `deleted_messages`, `deleted_hashes`, `deleted_member_events`; `members` не очищается. `/purge [дней]` показывает удалённые события. |
+| Полные URL и `media_file_id` | Миграция `005` удаляет колонки `links_preview`, `mentions_preview`, `media_file_id` (старые ссылки конвертируются в хост) и добавляет `links_hosts`. `extract_features()` сохраняет только количество ссылок/упоминаний и до 10 хостов ссылок (без пути/query/fragment). |
+| Тесты | Добавлен `tests/test_stage3_fixes.py` (повторная доставка, сохранение `restricted`/`left`/`kicked`/`banned`, маппинг статусов, личные чаты, retention `member_events`, атомарность при ошибке + повторная попытка, персональные данные). Обновлены `fake_db.py`, `test_accounting.py`, `test_stage3_extra.py`, `integration_check.py`. Всего 61 тест. |
 
 ### Проверки этапа 3 (факт)
 
-- Образ `guardianbot-bot:0.2.0` пересобран (код версии `0.3.0`), контейнер бота пересоздан без `-v`; в логах: `Applied migration 001..004`, `Telegram API connected: @Guardian_AS_Bot`, `Starting Long Polling`.
-- Unit-тесты: 31 тест, OK (локально и в образе).
-- Интеграционная проверка на реальном PostgreSQL: новый участник (count=1, active) → обновление (username/имя изменены, count=2, `first_seen_at` неизменен) → новое сообщение (`has_links=true`, `has_mentions=true`) → дубль доставки отклонён → повтор текста (`is_duplicate=true`, `duplicate_of=1`, `repeat_count=2`) → `/stats`-данные (members=1, messages=2, messages_24h=2, active=1, new=1, last_message_at) → `purge_old(30)` удалил старое и сохранил свежее; тестовые данные удалены.
-- Отдельный прогон `purge_old` (через SQL-функцию `purge_old_data`): `deleted_messages=1, deleted_hashes=2`, свежие данные сохранены.
-- Таблицы: `member_events`, `members`, `message_hashes`, `messages`, `schema_migrations`; миграции: `001_members_messages`, `002_retention_indexes`, `003_moderation_metadata`, `004_member_events`; 19 индексов/ключей.
-- Сохранность данных: до/после перезапуска бота счётчики строк не изменились (members=0, messages=0, message_hashes=0, member_events=0, schema_migrations=4); тестовый маркер пережил `docker compose restart bot` и удалён.
-- Потребление: `guardianbot-bot` ~84.5 MiB / 128 MiB, ~0.13% CPU; `guardianbot-postgres` ~20 MiB / 256 MiB, ~0.02% CPU; свободно ~1.3 GiB RAM.
-- Контрольный бэкап после миграций: `backups/guardianbot-20261215-095236.pgdump` (15764 bytes, sha256). Старые бэкапы не удалялись.
-- `mtproto-proxy` работает, не затронут; существующие службы и сетевые настройки не изменялись.
+- Образ `guardianbot-bot:0.2.0` пересобран (код версии `0.3.0`), контейнер бота пересоздан без `-v`; в логах: `Applied migration 001..004`, затем после корректировки `Applied migration 005_atomic_accounting`, `Telegram API connected: @Guardian_AS_Bot`, `Starting Long Polling`.
+- Unit-тесты: 61 тест, OK (локально и в образе).
+- Интеграционная проверка на реальном PostgreSQL (после миграции `005`): новое сообщение → участник `count=1`, `links_hosts=example.com` → 3× повторная доставка → `count` по-прежнему 1, сообщений 1, username не перезаписан → повтор текста новым сообщением → `count=2`, `is_duplicate=true`, `duplicate_of` заполнен, `repeat_count=2`, колонок в `messages` 17 (без `links_preview`/`mentions_preview`/`media_file_id`, с `links_hosts`) → статусы `restricted`/`left`/`kicked` не изменились обычными сообщениями → `purge_old(30, 90)`: `deleted_messages=1, deleted_hashes=1, deleted_member_events=1`, старые строки удалены, свежие сохранены, `members` не тронуты → статистика (members=3, messages=3, messages_24h=3, active=3, new=3) → тестовые данные удалены → `ALL INTEGRATION CHECKS PASSED`.
+- Миграция `005` перед применением проверена dry-run в транзакции с `ROLLBACK`; применена автоматически при старте бота; `schema_migrations=5`.
+- Функции в БД: `record_message(bigint,...,text)` и `purge_old_data(integer,integer)`; ограничение `members_status_check` допускает `kicked`.
+- Таблицы: `member_events`, `members`, `message_hashes`, `messages`, `schema_migrations`; миграции: `001_members_messages`, `002_retention_indexes`, `003_moderation_metadata`, `004_member_events`, `005_atomic_accounting`; 19 индексов/ключей.
+- Сохранность данных: до/после перезапуска бота счётчики строк не изменились (members=0, messages=0, message_hashes=0, member_events=0, schema_migrations=5); тестовый маркер пережил `docker compose restart bot` и удалён. Том `guardianbot-postgres-data` не пересоздавался.
+- Потребление: `guardianbot-bot` ~85.7 MiB / 128 MiB, 0.00% CPU; `guardianbot-postgres` ~22.8 MiB / 256 MiB, 0.01% CPU; БД ~8 MB.
+- Контрольные бэкапы: `backups/guardianbot-20261215-095236.pgdump` (до корректировки) и `backups/guardianbot-20261215-100516.pgdump` (перед миграцией `005`). Старые бэкапы не удалялись.
+- `mtproto-proxy` работает, не затронут; порты БД/бота не публикуются; существующие службы и сетевые настройки не изменялись.
 
 ### Ограничения и замечания этапа 3
 
-- Полный текст сообщений не хранится (только метаданные, хеш и ограниченные списки ссылок/упоминаний).
-- Автоматическая периодическая очистка по политике хранения не настроена (есть SQL-функция `purge_old_data()` и команда `/purge [дней]`).
+- Полный текст сообщений не хранится (только метаданные, хеш, количества и хосты ссылок).
+- Автоматическая периодическая очистка по политике хранения не настроена (есть SQL-функция `purge_old_data(30, 90)` и команда `/purge [дней]`).
 - Privacy Mode в BotFather не менялся; бот не добавлялся в реальные группы. Для получения всех сообщений группы потребуется отключение Privacy Mode или права администратора (по согласованию).
 - Боты-отправители не регистрируются в `members` и не учитываются как сообщения участников (хендлер проверяет `is_bot`).
 - Служебные сообщения Telegram (вход/выход, закреп, смена названия и т.п.) не пишутся в `messages`; вход участника фиксируется в `members` и `member_events`.
+- `members` хранятся бессрочно; рекомендация на будущее (если потребуется): не удалять автоматически, а помечать давно неактивных/ушедших (`left`) и по отдельной согласованной политике очищать их персональные поля (username/имя/фамилия), сохраняя техническую запись `user_id`/`status`/`message_count`; срок и необходимость такой очистки не вводились.
 
 ## Этап 4 (не начат)
 

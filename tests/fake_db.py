@@ -7,31 +7,120 @@ from typing import Any
 
 
 class FakeDB:
-    """Минимальная реализация Database-подобного интерфейса для тестов."""
+    """Минимальная реализация Database-подобного интерфейса для тестов.
+
+    Эмулирует SQL-функцию record_message() атомарно: запись сообщения,
+    участника (message_count) и сводки повторов происходит целиком или никак.
+    """
 
     def __init__(self, now: datetime | None = None) -> None:
         self.members: dict[int, dict[str, Any]] = {}
         self.messages: dict[tuple[int, int], dict[str, Any]] = {}
         self.message_hashes: dict[tuple[int, int, str], dict[str, Any]] = {}
-        self.service_events: dict[tuple, dict[str, Any]] = {}
-        self.member_events: dict[tuple, bool] = {}
+        self.member_events: dict[tuple, dict[str, Any]] = {}
         self._next_id = 1
         self.now = now or datetime.now(timezone.utc)
+        # Для тестов ошибок: если задано, record_message падает после вставки сообщения
+        # (эмуляция сбоя БД -> транзакция должна откатиться целиком).
+        self.fail_member_update = False
+        self.record_message_available = True
 
     def _normalize(self, query: str) -> str:
         return " ".join(query.split())
 
+    # --- атомарная эмуляция record_message ---
+    async def _record_message(self, *args: Any) -> dict[str, Any]:
+        if not self.record_message_available:
+            raise RuntimeError("function record_message does not exist")
+        (message_id, chat_id, user_id, date, message_type, has_links, has_mentions, has_forward,
+         text_length, text_sha256, link_count, mention_count, links_hosts,
+         username, first_name, last_name) = args
+        key = (chat_id, message_id)
+        # Снимок для отката при ошибке
+        snapshot = (dict(self.members), {k: dict(v) for k, v in self.messages.items()},
+                    {k: dict(v) for k, v in self.message_hashes.items()})
+        try:
+            if key in self.messages:
+                return {"new_message": False, "was_duplicate": False}
+            record = {
+                "id": self._next_id,
+                "message_id": message_id,
+                "chat_id": chat_id,
+                "user_id": user_id,
+                "date": date,
+                "message_type": message_type,
+                "has_links": has_links,
+                "has_mentions": has_mentions,
+                "has_forward": has_forward,
+                "text_length": text_length,
+                "text_sha256": text_sha256,
+                "link_count": link_count,
+                "mention_count": mention_count,
+                "links_hosts": links_hosts,
+                "is_duplicate": False,
+                "duplicate_of": None,
+                "created_at": self.now,
+            }
+            self._next_id += 1
+            self.messages[key] = record
+
+            if user_id is not None:
+                if self.fail_member_update:
+                    raise RuntimeError("simulated failure while updating members")
+                if user_id in self.members:
+                    m = self.members[user_id]
+                    m["username"] = username
+                    m["first_name"] = first_name
+                    m["last_name"] = last_name
+                    m["last_activity_at"] = self.now
+                    m["message_count"] += 1
+                    # статус НЕ меняется активностью
+                else:
+                    self.members[user_id] = {
+                        "user_id": user_id,
+                        "username": username,
+                        "first_name": first_name,
+                        "last_name": last_name,
+                        "first_seen_at": self.now,
+                        "last_activity_at": self.now,
+                        "message_count": 1,
+                        "status": "active",
+                    }
+
+            was_duplicate = False
+            if text_sha256 and user_id is not None:
+                hkey = (chat_id, user_id, text_sha256)
+                if hkey in self.message_hashes:
+                    h = self.message_hashes[hkey]
+                    h["repeat_count"] += 1
+                    h["last_message_id"] = message_id
+                    h["first_message_id"] = min(h["first_message_id"], message_id)
+                    h["last_seen_at"] = self.now
+                else:
+                    h = {
+                        "chat_id": chat_id,
+                        "user_id": user_id,
+                        "text_sha256": text_sha256,
+                        "repeat_count": 1,
+                        "first_message_id": message_id,
+                        "last_message_id": message_id,
+                        "first_seen_at": self.now,
+                        "last_seen_at": self.now,
+                    }
+                    self.message_hashes[hkey] = h
+                if h["repeat_count"] > 1:
+                    was_duplicate = True
+                    first = self.messages.get((chat_id, h["first_message_id"]))
+                    record["is_duplicate"] = True
+                    record["duplicate_of"] = first["id"] if first else None
+            return {"new_message": True, "was_duplicate": was_duplicate}
+        except Exception:
+            # откат всей "транзакции"
+            self.members, self.messages, self.message_hashes = snapshot
+            raise
+
     async def fetchval(self, query: str, *args: Any) -> Any:
         q = self._normalize(query)
-
-        # служебные события (new_chat_members / chat_member) пишутся в messages
-        if q.startswith("INSERT INTO service_events"):
-            key = (args[0], args[1], " ".join(str(a) for a in args[2:]))
-            if key in self.service_events:
-                return None
-            self._next_id += 1
-            self.service_events[key] = {"id": self._next_id}
-            return self._next_id
 
         # --- members: выборка
         if q.startswith("SELECT user_id, username, first_name, last_name"):
@@ -43,6 +132,9 @@ class FakeDB:
         if q.startswith("SELECT count(*) FROM members WHERE first_seen_at >="):
             cutoff = self.now - timedelta(hours=24)
             return sum(1 for m in self.members.values() if m["first_seen_at"] >= cutoff)
+        if q.startswith("SELECT count(*) FROM members WHERE status"):
+            # count активных (не используется StatsService, но пусть будет)
+            return sum(1 for m in self.members.values() if m["status"] == "active")
         if q.startswith("SELECT count(*) FROM members"):
             return len(self.members)
 
@@ -54,8 +146,12 @@ class FakeDB:
             return len(self.messages)
         if q.startswith("SELECT max(date) FROM messages"):
             return max((m["date"] for m in self.messages.values()), default=None)
+        if q.startswith("SELECT count(*) FROM message_hashes"):
+            return len(self.message_hashes)
+        if q.startswith("SELECT count(*) FROM member_events"):
+            return len(self.member_events)
 
-        # --- messages: вставка
+        # --- вставка сообщений напрямую (устаревший путь; не используется хендлерами)
         if q.startswith("INSERT INTO messages"):
             message_id, chat_id = args[0], args[1]
             key = (chat_id, message_id)
@@ -75,17 +171,16 @@ class FakeDB:
                 "text_sha256": args[9],
                 "link_count": args[10] if len(args) > 10 else 0,
                 "mention_count": args[11] if len(args) > 11 else 0,
-                "links_preview": args[12] if len(args) > 12 else None,
-                "mentions_preview": args[13] if len(args) > 13 else None,
-                "media_file_id": args[14] if len(args) > 14 else None,
+                "links_hosts": args[12] if len(args) > 12 else None,
                 "is_duplicate": False,
                 "duplicate_of": None,
+                "created_at": self.now,
             }
             self._next_id += 1
             self.messages[key] = record
             return record["id"]
 
-        # --- message_hashes: upsert
+        # --- message_hashes: upsert (устаревший путь)
         if q.startswith("INSERT INTO message_hashes"):
             chat_id, user_id, sha, msg_id = args[0], args[1], args[2], args[3]
             key = (chat_id, user_id, sha)
@@ -110,13 +205,33 @@ class FakeDB:
         raise NotImplementedError(q)
 
     async def fetchrow(self, query: str, *args: Any) -> Any:
+        q = self._normalize(query)
+        if "record_message(" in q:
+            return await self._record_message(*args)
+        if q.startswith("SELECT * FROM purge_old_data"):
+            return await self._purge_old_data(*args)
         value = await self.fetchval(query, *args)
         if "repeat_count" in query and isinstance(value, int):
-            # Возвращаем и first_message_id (нужно для duplicate_of)
             chat_id, user_id, sha = args[0], args[1], args[2]
             h = self.message_hashes.get((chat_id, user_id, sha), {})
             return {"repeat_count": value, "first_message_id": h.get("first_message_id")}
         return value
+
+    async def _purge_old_data(self, *args: Any) -> dict[str, int]:
+        days = args[0] if len(args) > 0 else 30
+        event_days = args[1] if len(args) > 1 else 90
+        msg_cutoff = self.now - timedelta(days=days)
+        ev_cutoff = self.now - timedelta(days=event_days)
+        dm = len([k for k, m in self.messages.items() if m.get("created_at", self.now) < msg_cutoff])
+        for k in [k for k, m in self.messages.items() if m.get("created_at", self.now) < msg_cutoff]:
+            del self.messages[k]
+        dh = len([k for k, h in self.message_hashes.items() if h.get("last_seen_at", self.now) < msg_cutoff])
+        for k in [k for k, h in self.message_hashes.items() if h.get("last_seen_at", self.now) < msg_cutoff]:
+            del self.message_hashes[k]
+        de = len([k for k, e in self.member_events.items() if e.get("created_at", self.now) < ev_cutoff])
+        for k in [k for k, e in self.member_events.items() if e.get("created_at", self.now) < ev_cutoff]:
+            del self.member_events[k]
+        return {"deleted_messages": dm, "deleted_hashes": dh, "deleted_member_events": de}
 
     async def execute(self, query: str, *args: Any) -> str:
         q = self._normalize(query)
@@ -127,7 +242,6 @@ class FakeDB:
                     if m["id"] == msg_id:
                         m["is_duplicate"] = True
                 return "UPDATE 1"
-            # UPDATE ... SET is_duplicate = TRUE, duplicate_of = (SELECT ... message_id = $2) WHERE id = $3
             chat_id, first_msg_id, new_id = args[0], args[1], args[2]
             first = self.messages.get((chat_id, first_msg_id))
             for m in self.messages.values():
@@ -144,8 +258,7 @@ class FakeDB:
                 m["last_name"] = args[3]
                 m["last_activity_at"] = self.now
                 m["message_count"] += args[4]
-                if m["status"] != "banned":
-                    m["status"] = "active"
+                # статус НЕ меняется активностью
             else:
                 self.members[user_id] = {
                     "user_id": user_id,
@@ -165,7 +278,9 @@ class FakeDB:
             return "OK"
         if q.startswith("INSERT INTO member_events"):
             key = (args[0], args[1], args[2], args[3])
-            self.member_events[key] = True
+            # created_at — момент фактической записи в БД (now()), event_date — дата события Telegram
+            self.member_events[key] = {"chat_id": args[0], "user_id": args[1], "event_type": args[2],
+                                       "event_date": args[3], "created_at": self.now}
             return "OK"
         return "OK"
 

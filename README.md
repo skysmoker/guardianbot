@@ -124,13 +124,13 @@ sudo -n docker compose logs -f bot
 
 Остановить бота: `sudo -n docker compose stop bot` (или `down` для всего проекта; том с данными сохраняется).
 
-Тесты: `python -m unittest discover -s tests -q` (31 тест, без внешних зависимостей).
+Тесты: `python -m unittest discover -s tests -q` (61 тест, без внешних зависимостей).
 
 Подробнее: [docs/deployment.md](docs/deployment.md), [docs/backup_restore.md](docs/backup_restore.md), [docs/progress.md](docs/progress.md).
 
 ## Этап 3. Учёт участников и сообщений
 
-**Статус:** реализовано и развёрнуто на VPS; бот пересобран (`guardianbot-bot:0.2.0` → код версии `0.3.0`), миграции применены автоматически при старте, бот работает через Long Polling.
+**Статус:** реализовано, скорректировано и развёрнуто на VPS; бот пересобран (`guardianbot-bot:0.2.0` → код версии `0.3.0`), миграции `001`–`005` применены автоматически при старте, бот работает через Long Polling.
 
 ### Структура (добавлено на этапе 3)
 
@@ -139,17 +139,21 @@ app/
 ├── database/migrations.py       # применение SQL-миграций (schema_migrations)
 ├── middlewares/admin.py         # проверка ADMIN_IDS (is_admin)
 ├── services/
-│   ├── members.py               # MemberRepository: регистрация/обновление участников
-│   ├── messages.py              # MessageRepository: метаданные, ссылки, повторы, retention
+│   ├── members.py               # MemberRepository: регистрация/обновление участников, статусы
+│   ├── messages.py              # MessageRepository: метаданные, хосты ссылок, повторы, retention
 │   └── stats.py                 # StatsService: статистика для /stats
 docker/postgres-init/migrations/
 ├── 001_members_messages.sql     # schema_migrations, members, messages, message_hashes + индексы
 ├── 002_retention_indexes.sql    # индексы по created_at/last_seen_at для очистки
-├── 003_moderation_metadata.sql  # link_count/mention_count/links_preview/mentions_preview/media_file_id, purge_old_data()
-└── 004_member_events.sql        # member_events (вход/выход участников)
+├── 003_moderation_metadata.sql  # link_count/mention_count, purge_old_data() (первоначальная версия)
+├── 004_member_events.sql        # member_events (вход/выход участников)
+└── 005_atomic_accounting.sql    # record_message(), purge_old_data(days, event_days) с member_events,
+                                 # удаление links_preview/mentions_preview/media_file_id → links_hosts,
+                                 # статус 'kicked' в CHECK
 tests/
 ├── test_accounting.py           # участники, сообщения, дубли, статистика, доступ
-├── test_stage3_extra.py         # /stats, /purge, детали признаков
+├── test_stage3_extra.py         # /stats, /purge, признаки сообщений
+├── test_stage3_fixes.py         # согласованность счётчиков, статусы, личные чаты, retention, атомарность
 ├── integration_check.py         # интеграционная проверка на реальном PostgreSQL
 └── fake_db.py                   # in-memory заглушка БД для юнит-тестов
 ```
@@ -162,16 +166,24 @@ tests/
 | `/help` | всем | справка |
 | `/status` | только `ADMIN_IDS` | статус процесса и PostgreSQL; остальным — отказ |
 | `/stats` | только `ADMIN_IDS` | участники, обработанные сообщения, активность и новые участники за 24 ч, дата последнего обработанного сообщения |
-| `/purge [дней]` | только `ADMIN_IDS` | ручная очистка метаданных сообщений и сводки повторов старше N дней (по умолчанию 30) |
-| любой текст | всем | обновляет участника, сохраняет метаданные сообщения (без ответа и модерации) |
+| `/purge [дней]` | только `ADMIN_IDS` | ручная очистка: метаданные сообщений и сводка повторов старше N дней (по умолчанию 30), `member_events` старше 90 дней |
+| любой текст в группе/супергруппе | всем | сохраняет метаданные сообщения и обновляет участника (без ответа и модерации); личные диалоги не учитываются |
 
 ### Что сохраняется и как долго
 
-- `members`: Telegram user ID, username, имя, фамилия, `first_seen_at`, `last_activity_at`, `message_count`, `status` (`active`/`restricted`/`banned`/`left`) — бессрочно, пока участник в БД.
-- `messages`: ID сообщения, ID чата, ID отправителя, дата/время, тип, признаки ссылок/упоминаний/пересылки, длина текста, sha256 нормализованного текста, флаги повтора и `duplicate_of`, до 10 ссылок и 10 упоминаний (`links_preview`/`mentions_preview`), `media_file_id`. **Полный текст сообщений не хранится.**
-- `message_hashes`: сводка повторов по `(chat_id, user_id, text_sha256)` с `repeat_count` и первым/последним ID сообщения.
-- `member_events`: события входа/выхода участника (аудит статусов).
-- Политика хранения по умолчанию: метаданные сообщений — 30 дней (`messages.created_at`), сводка повторов — 30 дней с последнего появления (`message_hashes.last_seen_at`), участники — бессрочно. Очистка: `SELECT * FROM purge_old_data(30)` или `/purge [дней]`; автоматический планировщик пока не настроен.
+- `members`: Telegram user ID, username, имя, фамилия, `first_seen_at`, `last_activity_at`, `message_count`, `status` (`active`/`restricted`/`banned`/`kicked`/`left`). `message_count` увеличивается только при фактической регистрации нового сообщения (повторная доставка апдейта счётчик не меняет). Статус меняется только событиями Telegram (`chat_member`) или явными административными действиями; обычная активность статус не трогает.
+- `messages`: ID сообщения, ID чата, ID отправителя, дата/время, тип, признаки ссылок/упоминаний/пересылки, длина текста, sha256 нормализованного текста, флаги повтора и `duplicate_of`, количество ссылок и упоминаний, до 10 **хостов** ссылок (`links_hosts`, без пути/query/fragment). **Полный текст сообщений, полные URL, имена упоминаний и `media_file_id` не хранятся.**
+- `message_hashes`: сводка повторов по `(chat_id, user_id, text_sha256)` с `repeat_count`, первым/последним ID сообщения.
+- `member_events`: события участия (`join`, `leave`, `kicked`) — аудит статусов.
+- Запись сообщения, участника и сводки повторов выполняется атомарно одной SQL-функцией `record_message()` (одна транзакция): при ошибке не остаётся частичных записей и несогласованных счётчиков.
+- Политика хранения (по умолчанию): `messages` — 30 дней по `created_at`; `message_hashes` — 30 дней с последнего появления (`last_seen_at`); `member_events` — 90 дней по `created_at`; `members` — бессрочно (не очищается автоматически). Очистка: `SELECT * FROM purge_old_data(30, 90)` или `/purge [дней]`; автоматический планировщик пока не настроен.
+
+### Обработка чатов
+
+- Учитываются **только** сообщения из групп (`group`) и супергрупп (`supergroup`). Личные диалоги, каналы и прочие типы чатов не попадают в `members`, `messages`, `message_hashes`, `member_events`.
+- Сообщения ботов не учитываются; служебные сообщения Telegram не пишутся в `messages`.
+- Вход участника (`new_chat_members`) создаёт запись в `members` (без увеличения `message_count`) и событие `join`.
+- `chat_member`-апдейты: `creator`/`administrator`/`member` → `active`, `restricted` → `restricted`, `left` → `left`, `kicked` → `kicked`; события `leave` (при уходе) и `kicked`/`join` фиксируются в `member_events`.
 
 ### Telegram: Privacy Mode и права
 
