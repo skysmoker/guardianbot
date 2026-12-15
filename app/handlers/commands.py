@@ -83,7 +83,8 @@ async def cmd_start(message: Message) -> None:
         "Доступные команды:\n"
         "/help — справка\n"
         "/status — статус бота (для администраторов)\n"
-        "/stats — статистика (для администраторов)",
+        "/stats — статистика (для администраторов)\n"
+        "/moderation — состояние движка модерации (для администраторов)",
         parse_mode="HTML",
     )
 
@@ -98,7 +99,11 @@ async def cmd_help(message: Message) -> None:
         "/help — эта справка\n"
         "/status — состояние бота и подключения к PostgreSQL (только администраторы)\n"
         "/stats — статистика участников и сообщений (только администраторы)\n"
-        "/purge [дней] — очистка устаревших метаданных (только администраторы)\n\n"
+        "/purge [дней] — очистка устаревших метаданных (только администраторы)\n"
+        "/moderation — состояние движка модерации (только администраторы)\n"
+        "/moderation_stats [дней] — статистика обнаружений (только администраторы)\n"
+        "/moderation_rules — активные правила модерации (только администраторы)\n\n"
+        f"Режим модерации: shadow (только наблюдение, без автоматических санкций).\n"
         f"Версия: {__version__}",
         parse_mode="HTML",
     )
@@ -152,16 +157,66 @@ async def cmd_purge(message: Message, message_service) -> None:
         except ValueError:
             await message.answer("Использование: /purge [дней] (целое число)")
             return
-    logger.info("Command /purge days=%s from admin user_id=%s", days, user_id)
+    logger.info(
+        "Command /purge days=%s from admin user_id=%s", days, user_id)
     result = await message_service.purge_old(days)
     deleted_messages, deleted_hashes = result[0], result[1]
     deleted_events = result[2] if len(result) > 2 else 0
+    deleted_moderation = result[3] if len(result) > 3 else 0
     await message.answer(
-        f"🧹 Очистка завершена (сообщения/повторы старше {days} дн., события старше 90 дн.):\n"
+        f"🧹 Очистка завершена (сообщения/повторы/модерация старше {days} дн., события старше 90 дн.):\n"
         f"Удалено сообщений (метаданных): {deleted_messages}\n"
         f"Удалено записей повторов: {deleted_hashes}\n"
-        f"Удалено событий участников: {deleted_events}"
+        f"Удалено событий участников: {deleted_events}\n"
+        f"Удалено результатов модерации: {deleted_moderation}"
     )
+
+
+@router.message(Command("moderation"))
+async def cmd_moderation(message: Message, moderation_admin) -> None:
+    """Состояние движка модерации (только ADMIN_IDS). Только просмотр, без санкций."""
+    user = message.from_user
+    user_id = user.id if user else 0
+    if not is_admin(user_id):
+        logger.warning("Denied /moderation for user_id=%s", user_id)
+        await message.answer("⛔ Команда /moderation доступна только администраторам.")
+        return
+    logger.info("Command /moderation from admin user_id=%s", user_id)
+    await message.answer(await moderation_admin.render_status(), parse_mode="HTML")
+
+
+@router.message(Command("moderation_stats"))
+async def cmd_moderation_stats(message: Message, moderation_admin) -> None:
+    """Статистика обнаружений движка модерации (только ADMIN_IDS)."""
+    user = message.from_user
+    user_id = user.id if user else 0
+    if not is_admin(user_id):
+        logger.warning("Denied /moderation_stats for user_id=%s", user_id)
+        await message.answer("⛔ Команда /moderation_stats доступна только администраторам.")
+        return
+    days = 7
+    parts = (message.text or "").split()
+    if len(parts) > 1:
+        try:
+            days = max(1, min(int(parts[1]), 365))
+        except ValueError:
+            await message.answer("Использование: /moderation_stats [дней] (целое число)")
+            return
+    logger.info("Command /moderation_stats days=%s from admin user_id=%s", days, user_id)
+    await message.answer(await moderation_admin.render_stats(days), parse_mode="HTML")
+
+
+@router.message(Command("moderation_rules"))
+async def cmd_moderation_rules(message: Message, moderation_admin) -> None:
+    """Активные правила модерации (только ADMIN_IDS)."""
+    user = message.from_user
+    user_id = user.id if user else 0
+    if not is_admin(user_id):
+        logger.warning("Denied /moderation_rules for user_id=%s", user_id)
+        await message.answer("⛔ Команда /moderation_rules доступна только администраторам.")
+        return
+    logger.info("Command /moderation_rules from admin user_id=%s", user_id)
+    await message.answer(await moderation_admin.render_rules(), parse_mode="HTML")
 
 
 @router.message()
@@ -182,6 +237,7 @@ async def on_group_message(message: Message) -> None:
     user = message.from_user
     chat = message.chat
     bot = message.bot
+    moderation_service = getattr(bot, "_gb_moderation_service", None) if bot else None
 
     if not _is_group_chat(chat):
         logger.debug(
@@ -234,6 +290,17 @@ async def on_group_message(message: Message) -> None:
             last_name=user.last_name,
             is_message=False,
         )
+    # --- Движок модерации (этап 4, shadow mode): только анализ и запись вердикта.
+    #     Никаких санкций/удалений/изменений статусов и счётчиков. Повторная доставка
+    #     (is_new=False) не анализируется повторно. Ошибка модерации не ломает учёт.
+    if moderation_service is not None and is_new is True and user_id is not None:
+        try:
+            await moderation_service.analyze_message(message, features, is_new=is_new)
+        except Exception:  # noqa: BLE001 — движок наблюдения не должен влиять на учёт
+            logger.error(
+                "Moderation analysis skipped (error, no action): chat_id=%s message_id=%s",
+                chat.id, message.message_id, exc_info=True,
+            )
     logger.info(
         "Message from user_id=%s chat_id=%s chat_type=%s message_id=%s type=%s links=%s is_new=%s len=%s",
         user_id if user_id is not None else "?",

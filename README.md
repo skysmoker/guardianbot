@@ -193,3 +193,60 @@ tests/
 - Права администратора, которые понадобятся боту для полноценной работы (в т.ч. на будущих этапах): чтение сообщений (назначается вместе с админкой), удаление сообщений, ограничение участников (мут/бан), при необходимости — закрепление/изменение информации. Проверка «бот — администратор» (`getChatMember`) и выдача прав выполняются администратором группы вручную; бот **не добавляется** в реальные группы и настройки BotFather **не меняются** без отдельного согласования.
 - `allowed_updates` у бота: `dispatcher.resolve_used_update_types()` — `message`, `chat_member` (и другие, используемые зарегистрированными хендлерами).
 - Ограничение Bot API: `chat_member`-апдейты приходят только для чатов, где бот — администратор, и только при перечислении `chat_member` в `allowed_updates`.
+
+## Этап 4. Движок модерации (shadow mode)
+
+**Статус:** реализовано и развёрнуто; версия кода `0.4.0`, миграция `006_moderation_shadow`. Движок работает **только в режиме наблюдения**: он не удаляет сообщения, не ограничивает участников, не меняет статусы и счётчики учёта. Автоматические санкции не реализованы.
+
+### Структура (добавлено на этапе 4)
+
+```
+app/moderation/
+├── config.py       # правила RULES (13 шт.), ModerationConfig (пороги/окна/баллы), risk_level()
+├── links.py        # анализ ссылок и доменов: extract_urls, host_of, classify_host, analyze_links
+├── signals.py      # сходство текстов (Dice по биграммам), рекламные маркеры promo_hits()
+├── engine.py       # ModerationEngine: анализ, состояние участника в памяти, оценка риска, shadow
+├── storage.py      # ModerationStorage (moderation_results, overrides, статистика), ModerationAdmin
+└── service.py      # ModerationService: связка с учётом (только чтение repeat_count/истории)
+docker/postgres-init/migrations/006_moderation_shadow.sql  # moderation_results, moderation_rule_overrides, purge
+tests/test_moderation.py                 # юнит-тесты движка (правила, комбинации, риск, БД, команды)
+tests/moderation_integration_check.py    # проверка на реальном PostgreSQL
+```
+
+### Правила и баллы (предварительные; меняются без правки кода)
+
+| Правило | Условие срабатывания | Баллы |
+|---|---|---|
+| `repeat_message` | `message_hashes.repeat_count >= 2` — тот же текст уже встречался от участника в чате | 2 |
+| `repeat_message_series` | `repeat_count >= 3` — серия точных повторов | 5 |
+| `near_duplicate` | `>= 3` сообщений с похожим текстом (сходство >= 0.8) за 10 минут | 5 |
+| `flood` | `>= 8` сообщений за 60 секунд | 6 |
+| `links_mass` | `>= 5` ссылок за 300 секунд | 5 |
+| `links_multi_in_message` | `link_count >= 2` в одном сообщении | 3 |
+| `links_many_in_message` | `link_count >= 5` в одном сообщении | 5 |
+| `suspicious_domain` | хост ссылки из списка подозрительных (сокращатели, спам-зоны, фишинг-маркеры, @-обфускация) | 4 |
+| `mentions_mass` | `mention_count >= 5` | 4 |
+| `mentions_many` | `mention_count >= 10` | 6 |
+| `self_promo` | рекламный маркер + ссылка/упоминание (одного слова недостаточно) | 3 |
+| `self_promo_repeat` | `>= 3` рекламных сообщений за 10 минут | 4 |
+| `user_history` | у участника уже были обнаружения medium/high в этом чате за 30 дней | 2 |
+
+Категории риска: `low` (< 8), `medium` (8–15), `high` (>= 16). Баллы суммируются; для каждого признака в результате сохраняются условие, баллы и объяснение (`signals.rule_points`, `signals.rule_explanations`, `explanation`).
+
+**Настройка без изменения кода:** переменные окружения `GUARDIANBOT_DISABLED_RULES` (список `rule_id` через запятую), `GUARDIANBOT_MEDIUM_THRESHOLD`, `GUARDIANBOT_HIGH_THRESHOLD`, `GUARDIANBOT_FLOOD_WINDOW`, `GUARDIANBOT_FLOOD_MAX_MESSAGES`, `GUARDIANBOT_LINK_FLOOD_WINDOW`, `GUARDIANBOT_LINK_FLOOD_MAX_LINKS`, `GUARDIANBOT_NEAR_DUP_WINDOW`, `GUARDIANBOT_NEAR_DUP_MIN`; таблица `moderation_rule_overrides (rule_id, enabled)` — применяется без перезапуска (кэш обновляется при запросе/`/moderation_rules`).
+
+### Результаты анализа (PostgreSQL)
+
+`moderation_results`: `chat_id`, `message_id`, `user_id`, `message_db_id`, `risk_score`, `risk_level` (`low`/`medium`/`high`), `matched_rules TEXT[]`, `signals JSONB`, `explanation`, `action` (всегда `none`), `mode` (всегда `shadow`), `signal_sha256`, `analyzed_at`; `UNIQUE (chat_id, message_id)`. Полный текст сообщений не хранится: только балл, признаки, хосты ссылок и объяснение; состояние окна поведения (метки времени и нормализованные образцы текста) живёт только в памяти процесса с жёсткими лимитами и часовой очисткой. Повторная доставка апдейта не анализируется повторно; ошибка записи в БД логируется и не ломает учёт сообщений.
+
+Политика хранения: `moderation_results` — 30 дней (`analyzed_at`), удаляются `purge_old_data()`/`/purge` вместе с метаданными сообщений; `moderation_rule_overrides` — бессрочно (настройка).
+
+### Административные команды (только `ADMIN_IDS`)
+
+| Команда | Что делает |
+|---|---|
+| `/moderation` | состояние движка: режим shadow, активные правила, пороги, отключённые правила |
+| `/moderation_stats [дней]` | статистика обнаружений: всего/по уровням/срабатывания правил/medium-high за 24 ч и период |
+| `/moderation_rules` | список правил: вкл/выкл, условие, баллы |
+
+На FAQ: любая ссылка сама по себе нарушением не считается; одно слово-маркер без ссылки/упоминания признаком `self_promo` не является; движок не вызывает методов удаления/ограничения/бана (проверяется тестом).

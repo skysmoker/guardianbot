@@ -293,7 +293,7 @@ class RetentionPolicyTest(unittest.TestCase):
                 e["created_at"] = now - timedelta(days=120)
             else:
                 e["created_at"] = now - timedelta(days=10)
-        dm, dh, de = run(messages.purge_old(30))
+        dm, dh, de, *_ = run(messages.purge_old(30))
         self.assertEqual((dm, dh, de), (1, 1, 1))
         remaining_types = sorted(e["event_type"] for e in db.member_events.values())
         self.assertEqual(remaining_types, ["leave"])  # осталось только свежее событие
@@ -308,12 +308,12 @@ class RetentionPolicyTest(unittest.TestCase):
         run(members.record_member_event(-100, 1, "leave", now - timedelta(days=20)))
         for e in db.member_events.values():
             e["created_at"] = now - timedelta(days=20)
-        dm, dh, de = run(repo.purge_old(30, 10))
+        dm, dh, de, *_ = run(repo.purge_old(30, 10))
         self.assertEqual(de, 1)
         run(members.record_member_event(-100, 1, "join", now - timedelta(days=20)))
         for e in db.member_events.values():
             e["created_at"] = now - timedelta(days=20)
-        dm, dh, de = run(repo.purge_old(30, 90))
+        dm, dh, de, *_ = run(repo.purge_old(30, 90))
         self.assertEqual(de, 0)
 
     def test_link_host_extraction(self) -> None:

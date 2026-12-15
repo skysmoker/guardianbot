@@ -130,7 +130,7 @@ async def main() -> int:
                           username="ev_user", first_name="Событие")
     await db.execute("UPDATE messages SET created_at = now() - interval '45 days' WHERE chat_id=$1 AND message_id=$2", OLD_CHAT_ID, 7201)
     await db.execute("UPDATE message_hashes SET last_seen_at = now() - interval '45 days' WHERE chat_id=$1", OLD_CHAT_ID)
-    dm, dh, de = await messages.purge_old(30)
+    dm, dh, de, dmr = await messages.purge_old(30)
     old_left = await db.fetchval("SELECT count(*) FROM messages WHERE chat_id=$1", OLD_CHAT_ID)
     fresh = await db.fetchval("SELECT count(*) FROM messages WHERE chat_id=$1", CHAT_ID)
     ev_left = await db.fetchval("SELECT count(*) FROM member_events WHERE user_id=$1", ev_uid)
@@ -168,7 +168,8 @@ async def main() -> int:
     print("8. tables:", tabs)
     print("   migrations:", migs)
     print("   indexes:", idx)
-    assert migs == ["001_members_messages", "002_retention_indexes", "003_moderation_metadata", "004_member_events", "005_atomic_accounting"], migs
+    expected_migs = ["001_members_messages", "002_retention_indexes", "003_moderation_metadata", "004_member_events", "005_atomic_accounting"]
+    assert migs[:5] == expected_migs and set(migs[5:]) <= {"006_moderation_shadow"}, migs
 
     await db.close()
     print("ALL INTEGRATION CHECKS PASSED")

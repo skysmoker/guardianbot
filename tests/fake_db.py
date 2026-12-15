@@ -24,6 +24,10 @@ class FakeDB:
         # (эмуляция сбоя БД -> транзакция должна откатиться целиком).
         self.fail_member_update = False
         self.record_message_available = True
+        # Этап 4: результаты модерации и переопределения правил
+        self.moderation_results: dict[tuple[int, int], dict[str, Any]] = {}
+        self.moderation_overrides: dict[str, bool] = {}
+        self.fail_moderation_save = False
 
     def _normalize(self, query: str) -> str:
         return " ".join(query.split())
@@ -150,6 +154,44 @@ class FakeDB:
             return len(self.message_hashes)
         if q.startswith("SELECT count(*) FROM member_events"):
             return len(self.member_events)
+        if q.startswith("SELECT repeat_count FROM message_hashes"):
+            h = self.message_hashes.get((args[0], args[1], args[2]))
+            return h["repeat_count"] if h else None
+
+        # --- этап 4: модерация
+        if q.startswith("SELECT rule_id, enabled FROM moderation_rule_overrides"):
+            return [{"rule_id": k, "enabled": v} for k, v in self.moderation_overrides.items()]
+        if q.startswith("SELECT count(*) AS total") and "moderation_results" in q:
+            chat_id, user_id = args[0], args[1]
+            cutoff = self.now - timedelta(days=30)
+            rows = [r for r in self.moderation_results.values()
+                    if r["chat_id"] == chat_id and r["user_id"] == user_id and r["analyzed_at"] >= cutoff]
+            return {"total": len(rows), "medium": sum(1 for r in rows if r["risk_level"] == "medium"),
+                    "high": sum(1 for r in rows if r["risk_level"] == "high")}
+        if q.startswith("SELECT max(analyzed_at) FROM moderation_results"):
+            return max((r["analyzed_at"] for r in self.moderation_results.values()), default=None)
+        if q.startswith("SELECT count(*) FROM moderation_results WHERE risk_level IN ('medium','high') AND analyzed_at >= now() - interval '24 hours'"):
+            cutoff = self.now - timedelta(hours=24)
+            return sum(1 for r in self.moderation_results.values()
+                       if r["risk_level"] in ("medium", "high") and r["analyzed_at"] >= cutoff)
+        if q.startswith("SELECT count(*) FROM moderation_results WHERE risk_level IN ('medium','high') AND analyzed_at >= now() - interval"):
+            days = int(q.split("interval '")[1].split(" days")[0])
+            cutoff = self.now - timedelta(days=days)
+            return sum(1 for r in self.moderation_results.values()
+                       if r["risk_level"] in ("medium", "high") and r["analyzed_at"] >= cutoff)
+        if q.startswith("SELECT count(*) FROM moderation_results WHERE risk_level IN ('medium','high')"):
+            cutoff = self.now - timedelta(days=30)  # previous_risk: за 30 дней
+            return sum(1 for r in self.moderation_results.values()
+                       if r["risk_level"] in ("medium", "high") and r["analyzed_at"] >= cutoff)
+        if q.startswith("SELECT count(*) FROM moderation_results WHERE risk_level = '"):
+            level = q.split("risk_level = '")[1].split("'")[0]
+            return sum(1 for r in self.moderation_results.values() if r["risk_level"] == level)
+            level = q.split("risk_level = '")[1].split("'")[0]
+            return sum(1 for r in self.moderation_results.values() if r["risk_level"] == level)
+        if q.startswith("SELECT count(*) FROM moderation_results WHERE coalesce(array_length(matched_rules"):
+            return sum(1 for r in self.moderation_results.values() if r.get("matched_rules"))
+        if q.startswith("SELECT count(*) FROM moderation_results"):
+            return len(self.moderation_results)
 
         # --- вставка сообщений напрямую (устаревший путь; не используется хендлерами)
         if q.startswith("INSERT INTO messages"):
@@ -204,12 +246,44 @@ class FakeDB:
 
         raise NotImplementedError(q)
 
+    async def fetch(self, query: str, *args: Any) -> list[Any]:
+        q = self._normalize(query)
+        if q.startswith("SELECT rule_id, enabled FROM moderation_rule_overrides"):
+            return [{"rule_id": k, "enabled": v} for k, v in self.moderation_overrides.items()]
+        if q.startswith("SELECT unnest(matched_rules) AS rule_id"):
+            days = int(q.split("interval '")[1].split(" days")[0])
+            cutoff = self.now - timedelta(days=days)
+            counts: dict[str, int] = {}
+            for r in self.moderation_results.values():
+                if r["analyzed_at"] < cutoff:
+                    continue
+                for rid in r.get("matched_rules") or []:
+                    counts[rid] = counts.get(rid, 0) + 1
+            return [{"rule_id": k, "cnt": v} for k, v in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
+        if q.startswith("SELECT risk_level, count(*) AS cnt FROM moderation_results"):
+            days = int(q.split("interval '")[1].split(" days")[0])
+            cutoff = self.now - timedelta(days=days)
+            counts: dict[str, int] = {}
+            for r in self.moderation_results.values():
+                if r["analyzed_at"] >= cutoff:
+                    counts[r["risk_level"]] = counts.get(r["risk_level"], 0) + 1
+            return [{"risk_level": k, "cnt": v} for k, v in counts.items()]
+        # Прочие SELECT для тестов
+        if "FROM members WHERE user_id" in q:
+            m = self.members.get(args[0])
+            return [dict(m)] if m else []
+        if q.startswith("SELECT column_name FROM information_schema.columns"):
+            return [{"column_name": c} for c in ("links_hosts",)]
+        raise NotImplementedError(q)
+
     async def fetchrow(self, query: str, *args: Any) -> Any:
         q = self._normalize(query)
         if "record_message(" in q:
             return await self._record_message(*args)
         if q.startswith("SELECT * FROM purge_old_data"):
             return await self._purge_old_data(*args)
+        if q.startswith("SELECT count(*) AS total") and "moderation_results" in q:
+            return await self.fetchval(query, *args)
         value = await self.fetchval(query, *args)
         if "repeat_count" in query and isinstance(value, int):
             chat_id, user_id, sha = args[0], args[1], args[2]
@@ -231,10 +305,43 @@ class FakeDB:
         de = len([k for k, e in self.member_events.items() if e.get("created_at", self.now) < ev_cutoff])
         for k in [k for k, e in self.member_events.items() if e.get("created_at", self.now) < ev_cutoff]:
             del self.member_events[k]
-        return {"deleted_messages": dm, "deleted_hashes": dh, "deleted_member_events": de}
+        dmr = len([k for k, r in self.moderation_results.items() if r.get("analyzed_at", self.now) < msg_cutoff])
+        for k in [k for k, r in self.moderation_results.items() if r.get("analyzed_at", self.now) < msg_cutoff]:
+            del self.moderation_results[k]
+        return {"deleted_messages": dm, "deleted_hashes": dh, "deleted_member_events": de,
+                "deleted_moderation_results": dmr}
 
     async def execute(self, query: str, *args: Any) -> str:
         q = self._normalize(query)
+        # --- этап 4: модерация
+        if q.startswith("INSERT INTO moderation_results"):
+            if self.fail_moderation_save:
+                raise RuntimeError("simulated moderation_results write failure")
+            import json
+            chat_id, message_id = args[0], args[1]
+            key = (chat_id, message_id)
+            if key in self.moderation_results:
+                return "INSERT 0 0"
+            self.moderation_results[key] = {
+                "id": len(self.moderation_results) + 1,
+                "chat_id": chat_id,
+                "message_id": message_id,
+                "user_id": args[2],
+                "message_db_id": args[3],
+                "risk_score": args[4],
+                "risk_level": args[5],
+                "matched_rules": list(args[6] or []),
+                "signals": json.loads(args[7]) if isinstance(args[7], str) else args[7],
+                "explanation": args[8],
+                "action": "none",
+                "mode": "shadow",
+                "signal_sha256": args[9],
+                "analyzed_at": args[10],
+            }
+            return "INSERT 0 1"
+        if q.startswith("INSERT INTO moderation_rule_overrides"):
+            self.moderation_overrides[args[0]] = bool(args[1])
+            return "OK"
         if q.startswith("UPDATE messages SET is_duplicate"):
             if len(args) == 1:
                 msg_id = args[0]

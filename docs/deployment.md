@@ -138,3 +138,10 @@ sudo -n docker compose down          # остановить и удалить к
 - Остановить: `sudo -n docker compose down`.
 - Удалить сеть/том/образ только при необходимости: `docker network rm guardianbot-network`, `docker volume rm guardianbot-postgres-data`, `docker rmi postgres:17.6` (том удалять только после согласования — данные будут потеряны).
 - `docker-compose-v2` установлен из репозитория Ubuntu (`docker-compose-v2`), при необходимости снимается `apt-get remove docker-compose-v2`. Удаление плагина не удаляет Docker Engine и существующие контейнеры.
+
+## 4.4. Движок модерации (этап 4, shadow mode)
+
+- Миграция `006_moderation_shadow.sql`: таблицы `moderation_results` (вердикты, `UNIQUE (chat_id, message_id)`, `action='none'`, `mode='shadow'`), `moderation_rule_overrides` (отключение правил), `purge_moderation_data()`; `purge_old_data(msg_days, event_days)` теперь возвращает 4 столбца (`deleted_moderation_results`). `/purge [дней]` показывает и удалённые результаты модерации (срок — как у сообщений, 30 дн.).
+- Настройка без изменения кода: `GUARDIANBOT_DISABLED_RULES=rule1,rule2` (env), `GUARDIANBOT_MEDIUM_THRESHOLD`/`GUARDIANBOT_HIGH_THRESHOLD` и окна (env), таблица `moderation_rule_overrides (rule_id, enabled)` — применяется без перезапуска.
+- Проверка на реальном PostgreSQL: копия `tests/moderation_integration_check.py` в `/tmp` с правами 644, затем `sudo -n docker run --rm --network guardianbot-network --env-file .env -v /tmp/moderation_integration_check.py:/tmp/moderation_integration_check.py:ro --entrypoint python guardianbot-bot:0.2.0 /tmp/moderation_integration_check.py` (тестовые строки удаляются скриптом).
+- Перед миграцией: `bash scripts/backup_postgres.sh`; обновление: `docker compose build bot` → `docker compose up -d --no-deps bot` (без `-v`). Миграция `006` проверяется dry-run в транзакции с `ROLLBACK`.

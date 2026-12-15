@@ -21,6 +21,8 @@ URL_RE = re.compile(r"(https?://|www\.|t\.me/|telegram\.me/)", re.IGNORECASE)
 MAX_TEXT_FOR_HASH = 4096
 MAX_LINKS_PER_MESSAGE = 10
 MAX_HOSTS_PER_MESSAGE = 10
+# Хранится до 10 хостов; каждый хост — до 120 символов; запас на разделители.
+MAX_LINKS_HOSTS_STORAGE = 1000
 
 
 @dataclass(frozen=True)
@@ -149,7 +151,7 @@ def extract_features(message: Any) -> MessageFeatures:
         text_sha256=text_hash(text),
         link_count=len(list(dict.fromkeys(l for l in all_links if l.strip()))),
         mention_count=len(uniq_mentions),
-        links_hosts=",".join(uniq_hosts)[:500],
+        links_hosts=",".join(uniq_hosts)[:MAX_LINKS_HOSTS_STORAGE],
     )
 
 
@@ -229,16 +231,17 @@ class MessageRepository:
 
     async def purge_old(
         self, retention_days: int = 30, event_retention_days: int = 90,
-    ) -> tuple[int, int, int]:
-        """Удаляет устаревшие метаданные сообщений, сводку повторов и member_events.
+    ) -> tuple[int, int, int, int]:
+        """Удаляет устаревшие метаданные сообщений, сводку повторов, member_events и результаты модерации.
 
         Сроки (политика хранения):
           - messages (created_at) — retention_days (по умолчанию 30);
           - message_hashes (last_seen_at) — retention_days (по умолчанию 30);
-          - member_events (created_at) — event_retention_days (по умолчанию 90).
+          - member_events (created_at) — event_retention_days (по умолчанию 90);
+          - moderation_results (analyzed_at) — retention_days (по умолчанию 30).
         members не очищается автоматически.
         Вызывает SQL-функцию purge_old_data() (один запрос, одна транзакция).
-        Возвращает (удалено сообщений, удалено записей повторов, удалено событий).
+        Возвращает (удалено сообщений, удалено записей повторов, удалено событий, удалено результатов модерации).
         """
         days = max(1, int(retention_days))
         event_days = max(1, int(event_retention_days))
@@ -247,7 +250,10 @@ class MessageRepository:
             if row is not None:
                 keys = row.keys() if hasattr(row, "keys") else row
                 deleted_events = int(row["deleted_member_events"]) if "deleted_member_events" in keys else 0
-                return int(row["deleted_messages"]), int(row["deleted_hashes"]), deleted_events
+                deleted_moderation = (
+                    int(row["deleted_moderation_results"]) if "deleted_moderation_results" in keys else 0
+                )
+                return int(row["deleted_messages"]), int(row["deleted_hashes"]), deleted_events, deleted_moderation
         except Exception:  # noqa: BLE001 - fallback, если функция недоступна
             logger.warning("purge_old_data() unavailable, using direct DELETE", exc_info=True)
         cutoff_sql = "now() - make_interval(days => $1)"
@@ -263,4 +269,11 @@ class MessageRepository:
             f"WITH del AS (DELETE FROM member_events WHERE created_at < {cutoff_sql} RETURNING 1) "
             "SELECT count(*) FROM del", event_days,
         ) or 0)
-        return deleted_messages, deleted_hashes, deleted_events
+        try:
+            deleted_moderation = int(await self._db.fetchval(
+                f"WITH del AS (DELETE FROM moderation_results WHERE analyzed_at < {cutoff_sql} RETURNING 1) "
+                "SELECT count(*) FROM del", days,
+            ) or 0)
+        except Exception:  # noqa: BLE001 — таблица модерации может ещё не существовать
+            deleted_moderation = 0
+        return deleted_messages, deleted_hashes, deleted_events, deleted_moderation
