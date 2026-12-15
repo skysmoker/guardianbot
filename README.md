@@ -2,12 +2,13 @@
 
 Telegram-бот-модератор (проект находится на этапе подготовки инфраструктуры).
 
-**Текущий статус:** Этап 1 «Подготовка инфраструктуры» завершён. Инфраструктура (PostgreSQL 17 в Docker) развёрнута на VPS и проверена. Бизнес-логика бота ещё не реализована — это Этап 2.
+**Текущий статус:** Этап 1 «Подготовка инфраструктуры» завершён. Инфраструктура (PostgreSQL 17 в Docker) развёрнута на VPS и проверена. Этап 2 (минимальный бот на aiogram 3, Long Polling) и этап 3 (учёт участников и сообщений, `/stats`, миграции) реализованы и развёрнуты на VPS. Модерация/антиспам не реализованы.
 
 ## Что уже есть
 
 - Инфраструктура этапа 1 (PostgreSQL 17 в Docker Compose проекте `guardianbot`).
 - Приложение этапа 2: aiogram 3, Long Polling, команды `/start`, `/help`, `/status` (только администраторам), журналирование текстовых сообщений. Модерации и антиспама пока нет.
+- Этап 3: учёт участников (`members`) и сообщений из групп (`messages`, `message_hashes`, `member_events`), миграции (SQL, `schema_migrations`), команда `/stats` и ручная очистка `/purge [дней]` (только `ADMIN_IDS`), политика хранения метаданных. Подробности — в разделе «Этап 3» ниже.
 - Dockerfile контейнера приложения (`docker/Dockerfile`), сервис `bot` в `docker-compose.yml`.
 - Прикладная роль БД `guardianbot` без привилегий (владелец БД `guardianbot`) и административная роль `guardianbot_admin` (только для администрирования/бэкапа).
 - Скрипты бэкапа (`scripts/backup_postgres.sh`) и восстановления (`scripts/restore_postgres.sh`), проверенные на тестовой БД.
@@ -20,9 +21,9 @@ Redis на этапе 1 не используется и не установле
 
 ```
 guardianbot/
-├── app/                 # каркас пакета приложения (этап 2)
+├── app/                 # пакет приложения (этапы 2–3)
 ├── config/              # конфигурация (этап 1: через .env)
-├── docker/              # Docker-файлы; docker/postgres-init/ — init-скрипт роли БД
+├── docker/              # Docker-файлы; docker/postgres-init/ — init-скрипт роли БД и SQL-миграции
 ├── docs/
 │   ├── infrastructure_audit.md   # аудит VPS (этап 1.1)
 │   ├── infrastructure.md         # архитектура размещения
@@ -35,7 +36,7 @@ guardianbot/
 │   ├── verify_infrastructure.sh  # контрольные проверки
 │   ├── backup_postgres.sh        # бэкап (pg_dump -Fc)
 │   └── restore_postgres.sh       # восстановление в тестовую БД
-├── tests/               # зарезервировано для тестов (этап 2)
+├── tests/               # unit- и интеграционные тесты
 ├── .env.example
 ├── .gitignore
 ├── docker-compose.yml
@@ -123,6 +124,60 @@ sudo -n docker compose logs -f bot
 
 Остановить бота: `sudo -n docker compose stop bot` (или `down` для всего проекта; том с данными сохраняется).
 
-Тесты: `python -m unittest discover -s tests -q` (6 тестов, без внешних зависимостей).
+Тесты: `python -m unittest discover -s tests -q` (31 тест, без внешних зависимостей).
 
 Подробнее: [docs/deployment.md](docs/deployment.md), [docs/backup_restore.md](docs/backup_restore.md), [docs/progress.md](docs/progress.md).
+
+## Этап 3. Учёт участников и сообщений
+
+**Статус:** реализовано и развёрнуто на VPS; бот пересобран (`guardianbot-bot:0.2.0` → код версии `0.3.0`), миграции применены автоматически при старте, бот работает через Long Polling.
+
+### Структура (добавлено на этапе 3)
+
+```
+app/
+├── database/migrations.py       # применение SQL-миграций (schema_migrations)
+├── middlewares/admin.py         # проверка ADMIN_IDS (is_admin)
+├── services/
+│   ├── members.py               # MemberRepository: регистрация/обновление участников
+│   ├── messages.py              # MessageRepository: метаданные, ссылки, повторы, retention
+│   └── stats.py                 # StatsService: статистика для /stats
+docker/postgres-init/migrations/
+├── 001_members_messages.sql     # schema_migrations, members, messages, message_hashes + индексы
+├── 002_retention_indexes.sql    # индексы по created_at/last_seen_at для очистки
+├── 003_moderation_metadata.sql  # link_count/mention_count/links_preview/mentions_preview/media_file_id, purge_old_data()
+└── 004_member_events.sql        # member_events (вход/выход участников)
+tests/
+├── test_accounting.py           # участники, сообщения, дубли, статистика, доступ
+├── test_stage3_extra.py         # /stats, /purge, детали признаков
+├── integration_check.py         # интеграционная проверка на реальном PostgreSQL
+└── fake_db.py                   # in-memory заглушка БД для юнит-тестов
+```
+
+### Команды бота
+
+| Команда | Кому | Что делает |
+|---|---|---|
+| `/start` | всем | приветствие и список команд |
+| `/help` | всем | справка |
+| `/status` | только `ADMIN_IDS` | статус процесса и PostgreSQL; остальным — отказ |
+| `/stats` | только `ADMIN_IDS` | участники, обработанные сообщения, активность и новые участники за 24 ч, дата последнего обработанного сообщения |
+| `/purge [дней]` | только `ADMIN_IDS` | ручная очистка метаданных сообщений и сводки повторов старше N дней (по умолчанию 30) |
+| любой текст | всем | обновляет участника, сохраняет метаданные сообщения (без ответа и модерации) |
+
+### Что сохраняется и как долго
+
+- `members`: Telegram user ID, username, имя, фамилия, `first_seen_at`, `last_activity_at`, `message_count`, `status` (`active`/`restricted`/`banned`/`left`) — бессрочно, пока участник в БД.
+- `messages`: ID сообщения, ID чата, ID отправителя, дата/время, тип, признаки ссылок/упоминаний/пересылки, длина текста, sha256 нормализованного текста, флаги повтора и `duplicate_of`, до 10 ссылок и 10 упоминаний (`links_preview`/`mentions_preview`), `media_file_id`. **Полный текст сообщений не хранится.**
+- `message_hashes`: сводка повторов по `(chat_id, user_id, text_sha256)` с `repeat_count` и первым/последним ID сообщения.
+- `member_events`: события входа/выхода участника (аудит статусов).
+- Политика хранения по умолчанию: метаданные сообщений — 30 дней (`messages.created_at`), сводка повторов — 30 дней с последнего появления (`message_hashes.last_seen_at`), участники — бессрочно. Очистка: `SELECT * FROM purge_old_data(30)` или `/purge [дней]`; автоматический планировщик пока не настроен.
+
+### Telegram: Privacy Mode и права
+
+- **Privacy Mode (по умолчанию включён у ботов BotFather)** — бот в группах получает только команды с упоминанием `/команда@BotUsername` и сообщения-ответы на свои сообщения; обычные сообщения участников ему **не приходят**. В личных чатах Privacy Mode не действует.
+- Для полноценного учёта всех сообщений группы нужно **выключить Privacy Mode** в BotFather (`/setprivacy` → Disable) — это изменение настройки BotFather выполняется только по согласованию; в рамках этапа 3 не выполнялось.
+- Получение сообщений групп работает и при включённом Privacy Mode, если бот — **администратор группы**: ему приходят все сообщения, а также события `chat_member` (для этого нужно право администратора и `allowed_updates` с `chat_member`).
+- Права администратора, которые понадобятся боту для полноценной работы (в т.ч. на будущих этапах): чтение сообщений (назначается вместе с админкой), удаление сообщений, ограничение участников (мут/бан), при необходимости — закрепление/изменение информации. Проверка «бот — администратор» (`getChatMember`) и выдача прав выполняются администратором группы вручную; бот **не добавляется** в реальные группы и настройки BotFather **не меняются** без отдельного согласования.
+- `allowed_updates` у бота: `dispatcher.resolve_used_update_types()` — `message`, `chat_member` (и другие, используемые зарегистрированными хендлерами).
+- Ограничение Bot API: `chat_member`-апдейты приходят только для чатов, где бот — администратор, и только при перечислении `chat_member` в `allowed_updates`.

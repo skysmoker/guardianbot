@@ -80,6 +80,22 @@ sudo -n docker compose logs -f bot          # ожидается "Telegram API c
 - PAT не хранится в репозитории, `.env`, `.git/config` или документации; для push использовался локальный helper вне проекта. Fine-grained PAT ограничен репозиторием `skysmoker/guardianbot`.
 - Ветка `main` защищена от принудительной перезаписи правилом процесса: history не переписывается.
 
+## 4.3. Учёт участников и сообщений (этап 3)
+
+- Миграции: `docker/postgres-init/migrations/*.sql` копируются в образ (`/app/docker/postgres-init/migrations`) и применяются автоматически при старте бота (`app/database/migrations.py`, учёт в `schema_migrations`); неприменённые — по порядку имён, каждая в своей транзакции.
+- Таблицы: `members`, `messages`, `message_hashes`, `member_events`, `schema_migrations`.
+- Политика хранения по умолчанию: метаданные сообщений и сводка повторов — 30 дней, участники — бессрочно. Очистка: SQL-функция `purge_old_data(days)` или команда администратора `/purge [дней]`. Автоматический планировщик не настроен.
+- Обновление после изменений кода: синхронизировать файлы в `/opt/guardianbot` → `sudo -n docker compose build bot` → `sudo -n docker compose up -d --no-deps bot` (без `-v`; том и БД сохраняются).
+- Проверка на реальном PostgreSQL (тестовые id, данные удаляются скриптом): копия `tests/integration_check.py` в `/tmp` с правами `644`, затем `sudo -n docker run --rm --network guardianbot-network --env-file .env -v /tmp/gb_integration_check.py:/tmp/integration_check.py:ro --entrypoint python guardianbot-bot:0.2.0 /tmp/integration_check.py`.
+- Unit-тесты: `python -m unittest discover -s tests -q` (31 тест; локально и в образе: `docker run --rm --entrypoint python -v /tmp/tests:/tests:ro guardianbot-bot:0.2.0 -m unittest discover -s /tests` — каталог тестов должен быть доступен пользователю `guardian` uid 10001, например `/tmp`-копия с правами 644/755).
+
+## 4.4. Telegram: Privacy Mode и права бота
+
+- Privacy Mode (по умолчанию у ботов BotFather): в группах бот получает только команды с упоминанием и ответы на свои сообщения; обычные сообщения участников ему не доставляются. Для полного учёта сообщений нужно отключить Privacy Mode в BotFather (`/setprivacy` → Disable) — только по согласованию с администратором; в рамках этапа 3 не выполнялось.
+- При включённом Privacy Mode бот получает все сообщения группы, если он администратор группы. Апдейты `chat_member` (вход/выход/смена статуса) приходят только для чатов, где бот — администратор, и при наличии `chat_member` в `allowed_updates` (у бота используется `dispatcher.resolve_used_update_types()`).
+- Необходимые права администратора для полноценной работы: чтение сообщений (назначается вместе с админкой), удаление сообщений, ограничение участников (мут/бан); при необходимости — закрепление сообщений и изменение информации. Выдача прав — вручную администратором группы; бот не добавлялся в реальные группы.
+- Токен и настройки BotFather не изменялись.
+
 ## 5. Проверка работоспособности (что и как проверялось)
 
 `scripts/verify_infrastructure.sh` проверяет:
