@@ -54,6 +54,35 @@ services:
         max-size: "5m"
         max-file: "2"
 
+  bot:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: guardianbot-bot:0.2.0
+    container_name: guardianbot-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Внутри сети контейнеров PostgreSQL доступен по имени сервиса
+      POSTGRES_HOST: guardianbot-postgres
+      POSTGRES_PORT: "5432"
+      APP_ENV: ${APP_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ADMIN_IDS: ${ADMIN_IDS:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - guardianbot-network
+    mem_limit: 128m
+    cpus: 0.50
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
 networks:
   guardianbot-network:
     name: guardianbot-network

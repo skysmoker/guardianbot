@@ -1,0 +1,100 @@
+"""Юнит-тесты конфигурации GuardianBot (этап 2).
+
+Запуск: python -m pytest tests/ -q  (или python -m unittest discover -s tests)
+Зависимости: только стандартная библиотека + python-dotenv (опционально).
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+
+class ParseAdminIdsTest(unittest.TestCase):
+    def test_empty_and_invalid(self) -> None:
+        from app.config import parse_admin_ids
+
+        self.assertEqual(parse_admin_ids(None), frozenset())
+        self.assertEqual(parse_admin_ids(""), frozenset())
+        self.assertEqual(parse_admin_ids("abc, ,"), frozenset())
+
+    def test_commas_and_semicolons(self) -> None:
+        from app.config import parse_admin_ids
+
+        self.assertEqual(parse_admin_ids("1, 2;3"), frozenset({1, 2, 3}))
+        self.assertEqual(parse_admin_ids("42"), frozenset({42}))
+
+
+class StatusUptimeTest(unittest.TestCase):
+    def test_format_uptime(self) -> None:
+        from app.services.status import StatusService
+
+        self.assertEqual(StatusService.format_uptime(5), "5с")
+        self.assertEqual(StatusService.format_uptime(65), "1м 5с")
+        self.assertEqual(StatusService.format_uptime(3661), "1ч 1м 1с")
+
+
+class SettingsTest(unittest.TestCase):
+    def _set_env(self, **values: str) -> None:
+        for key, value in values.items():
+            os.environ[key] = value
+
+    def tearDown(self) -> None:
+        for key in (
+            "TELEGRAM_BOT_TOKEN",
+            "POSTGRES_PASSWORD",
+            "ADMIN_IDS",
+            "APP_ENV",
+            "LOG_LEVEL",
+        ):
+            os.environ.pop(key, None)
+
+    def test_missing_token_raises(self) -> None:
+        from app.config import load_settings
+
+        self.tearDown()
+        with self.assertRaises(RuntimeError):
+            load_settings()
+
+    def test_placeholder_token_raises(self) -> None:
+        from app.config import load_settings
+
+        self._set_env(
+            TELEGRAM_BOT_TOKEN="change-me-telegram-bot-token",
+            POSTGRES_PASSWORD="secret",
+        )
+        with self.assertRaises(RuntimeError):
+            load_settings()
+
+    def test_valid_settings_and_safe_dsn(self) -> None:
+        from app.config import load_settings
+
+        self.tearDown()
+        self._set_env(
+            TELEGRAM_BOT_TOKEN="123456:valid-token-value",
+            POSTGRES_PASSWORD="app-secret",
+            POSTGRES_USER="guardianbot",
+            POSTGRES_DB="guardianbot",
+            POSTGRES_HOST="guardianbot-postgres",
+            POSTGRES_PORT="5432",
+            ADMIN_IDS="100,200",
+            APP_ENV="production",
+            LOG_LEVEL="info",
+        )
+        settings = load_settings()
+        self.assertEqual(settings.admin_ids, frozenset({100, 200}))
+        self.assertEqual(settings.app_env, "production")
+        self.assertEqual(settings.log_level, "INFO")
+        self.assertEqual(settings.database.user, "guardianbot")
+        self.assertNotIn("app-secret", settings.database.safe_dsn)
+        self.assertIn("app-secret", settings.database.dsn)
+        self.assertNotIn(settings.bot_token, repr(settings))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -6,7 +6,9 @@ Telegram-бот-модератор (проект находится на эта�
 
 ## Что уже есть
 
-- Docker Compose проект `guardianbot` с сервисом PostgreSQL 17 (`guardianbot-postgres`), отдельной внутренней сетью `guardianbot-network` и томом `guardianbot-postgres-data`.
+- Инфраструктура этапа 1 (PostgreSQL 17 в Docker Compose проекте `guardianbot`).
+- Приложение этапа 2: aiogram 3, Long Polling, команды `/start`, `/help`, `/status` (только администраторам), журналирование текстовых сообщений. Модерации и антиспама пока нет.
+- Dockerfile контейнера приложения (`docker/Dockerfile`), сервис `bot` в `docker-compose.yml`.
 - Прикладная роль БД `guardianbot` без привилегий (владелец БД `guardianbot`) и административная роль `guardianbot_admin` (только для администрирования/бэкапа).
 - Скрипты бэкапа (`scripts/backup_postgres.sh`) и восстановления (`scripts/restore_postgres.sh`), проверенные на тестовой БД.
 - Управление секретами через `.env` (не в Git, права `600`), образец — `.env.example`.
@@ -60,6 +62,67 @@ bash scripts/verify_infrastructure.sh  # проверки
 - Порты PostgreSQL наружу не публикуются; доступ только из сети `guardianbot-network`.
 - Существующие службы VPS (SSH, UFW, Fail2Ban, Tailscale, WireGuard, Dante, MTProto Proxy) не изменяются.
 
-## Этап 2 (план)
+## Часть A. GitHub
 
-Реализация Telegram-бота: контейнер `guardianbot-bot` (Python 3.12), Long Polling, модули модерации и антиспама, при необходимости — Redis для счётчиков.
+Удалённый репозиторий: `https://github.com/skysmoker/guardianbot` (ветка `main`).
+
+```bash
+git remote -v                              # origin → https://github.com/skysmoker/guardianbot.git
+git status -sb                             # ## main...origin/main, чисто
+git add <files>                            # осознанно, не .env/backups
+git commit -m "GuardianBot: <что сделано>"
+git push origin main                       # без --force
+```
+
+Порядок дальнейшей синхронизации: **проверить `git status` → `git diff` → `git add` → `git commit` → `git push origin main`** после каждого логически завершённого подэтапа. Публикация токенов/PAT/паролей в файлы, `.env`, Git config, документацию или отчёты запрещена. Fine-grained PAT используется только для этого репозитория и не хранится в исходниках.
+
+## Этап 2 (в работе)
+
+Структура приложения:
+
+```
+app/
+├── __init__.py
+├── bot.py            # точка входа: PostgreSQL + Long Polling
+├── config.py         # настройки из .env (токен, БД, ADMIN_IDS)
+├── logging_setup.py  # журналирование технических событий
+├── handlers/
+│   ├── __init__.py
+│   └── commands.py   # /start, /help, /status, журнал текстовых сообщений
+├── services/
+│   ├── __init__.py
+│   └── status.py     # сбор статуса для /status
+├── database/
+│   ├── __init__.py
+│   └── pool.py       # пул asyncpg (прикладная роль guardianbot)
+└── middlewares/
+    └── __init__.py   # зарезервировано под этап 3
+docker/
+├── Dockerfile
+└── postgres-init/01-create-app-role.sh
+```
+
+Не реализовано намеренно: удаление сообщений, ограничения участников, баны, антиспам (этап 3).
+
+Команды бота:
+
+| Команда | Кому | Что делает |
+|---|---|---|
+| `/start` | всем | приветствие и список команд |
+| `/help` | всем | справка |
+| `/status` | только `ADMIN_IDS` | статус процесса и PostgreSQL (роль, версия, соединения); остальным — отказ |
+| любой текст | всем | фиксируется в журнале (без ответа и модерации) |
+
+Запуск (после заполнения `TELEGRAM_BOT_TOKEN` и `ADMIN_IDS` в `.env`):
+
+```bash
+cd /opt/guardianbot
+sudo -n docker compose up -d --build bot
+sudo -n docker compose logs -f bot
+```
+
+Остановить бота: `sudo -n docker compose stop bot` (или `down` для всего проекта; том с данными сохраняется).
+
+Тесты: `python -m unittest discover -s tests -q` (6 тестов, без внешних зависимостей).
+
+Подробнее: [docs/deployment.md](docs/deployment.md), [docs/backup_restore.md](docs/backup_restore.md), [docs/progress.md](docs/progress.md).
