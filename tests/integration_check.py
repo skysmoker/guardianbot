@@ -120,8 +120,8 @@ async def main() -> int:
         deleted_messages, deleted_hashes, still_old, fresh))
 
     # --- 8. очистка ТОЛЬКО тестовых данных
-    await db.execute("DELETE FROM messages WHERE chat_id = $1", CHAT_ID)
-    await db.execute("DELETE FROM message_hashes WHERE chat_id = $1", CHAT_ID)
+    await db.execute("DELETE FROM messages WHERE chat_id IN ($1, $2)", CHAT_ID, OLD_CHAT_ID)
+    await db.execute("DELETE FROM message_hashes WHERE chat_id IN ($1, $2)", CHAT_ID, OLD_CHAT_ID)
     await db.execute("DELETE FROM member_events WHERE user_id = $1", uid)
     await db.execute("DELETE FROM members WHERE user_id = $1", uid)
     print("8. test data cleaned up (test chat/member rows removed)")
