@@ -12,8 +12,9 @@ WORKDIR /app
 COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 
-# Код приложения
+# Код приложения и SQL-миграции (применяются при старте)
 COPY app /app/app
+COPY docker/postgres-init/migrations /app/docker/postgres-init/migrations
 
 # Непривилегированный пользователь
 RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin guardian \

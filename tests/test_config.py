@@ -31,12 +31,26 @@ class ParseAdminIdsTest(unittest.TestCase):
 
 
 class StatusUptimeTest(unittest.TestCase):
-    def test_format_uptime(self) -> None:
-        from app.services.status import StatusService
+    def test_status_render(self) -> None:
+        from app.services.status import StatusReport, StatusService
 
-        self.assertEqual(StatusService.format_uptime(5), "5с")
-        self.assertEqual(StatusService.format_uptime(65), "1м 5с")
-        self.assertEqual(StatusService.format_uptime(3661), "1ч 1м 1с")
+        class FakeDb:
+            async def ping(self):
+                return True
+
+            async def info(self):
+                return {"role": "guardianbot", "is_super": False, "database": "guardianbot",
+                        "connections": 1, "version": "PostgreSQL 17.6 on x86_64"}
+
+        svc = StatusService(FakeDb())
+        report = svc.collect()
+        import asyncio
+
+        rep = asyncio.run(report)
+        text = svc.render(rep, app_env="production")
+        self.assertIn("PostgreSQL: ✅ доступна", text)
+        self.assertIn("Роль приложения: guardianbot", text)
+        self.assertIn("Суперпользователь: нет", text)
 
 
 class SettingsTest(unittest.TestCase):

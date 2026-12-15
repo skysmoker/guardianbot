@@ -1,3 +1,3 @@
-"""GuardianBot Telegram bot package (stage 2: minimal Telegram integration)."""
+"""GuardianBot Telegram bot package (stage 3: participant and message accounting)."""
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

@@ -8,6 +8,7 @@ backups/
 *.backup
 *.bak
 *.sql
+!docker/postgres-init/migrations/*.sql
 *.dump
 *.log
 

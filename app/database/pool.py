@@ -34,6 +34,15 @@ class Database:
             self._settings.database.safe_dsn,
         )
 
+    async def apply_migrations(self):  # type: ignore[no-untyped-def]
+        """Применяет неприменённые SQL-миграции (см. app/database/migrations.py)."""
+        from app.database.migrations import apply_migrations
+
+        applied = await apply_migrations(self._require_pool())
+        if applied:
+            logger.info("Database migrations applied: %s", ", ".join(applied))
+        return applied
+
     async def close(self) -> None:
         if self._pool is not None:
             await self._pool.close()
@@ -44,6 +53,10 @@ class Database:
         if self._pool is None:
             raise RuntimeError("Database is not connected")
         return self._pool
+
+    @property
+    def pool(self) -> asyncpg.Pool:
+        return self._require_pool()
 
     async def fetchval(self, query: str, *args: Any) -> Any:
         async with self._require_pool().acquire() as conn:

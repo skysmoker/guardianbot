@@ -1,4 +1,4 @@
-"""Точка входа GuardianBot: подключение к PostgreSQL и запуск Telegram Long Polling."""
+"""Точка входа GuardianBot: миграции, PostgreSQL, Telegram Long Polling."""
 
 from __future__ import annotations
 
@@ -14,7 +14,10 @@ from app.config import Settings, load_settings, validate_bot_token
 from app.database import Database
 from app.handlers import setup_routers
 from app.logging_setup import setup_logging
-from app.services import StatusService
+from app.services.members import MemberRepository
+from app.services.messages import MessageRepository
+from app.services.stats import StatsService
+from app.services.status import StatusService
 
 logger = logging.getLogger("guardianbot")
 
@@ -33,12 +36,29 @@ async def main() -> None:
 
     database = Database(settings)
     await database.connect()
+    applied = await database.apply_migrations()
+    if applied:
+        log.info("Database migrations applied: %s", ", ".join(applied))
+
+    member_service = MemberRepository(database)
+    message_service = MessageRepository(database)
+    status_service = StatusService(database)
+    stats_service = StatsService(database)
 
     bot = Bot(
         token=settings.bot_token,
         default=DefaultBotProperties(parse_mode=ParseMode.HTML),
     )
-    dispatcher = Dispatcher(status_service=StatusService(database))
+    # Сервисы учёта доступны хендлеру сообщений через объект бота
+    bot._gb_member_service = member_service  # type: ignore[attr-defined]
+    bot._gb_message_service = message_service  # type: ignore[attr-defined]
+    # Регистрируем сервисы как зависимости диспетчера (передаются в хендлеры по имени)
+    dispatcher = Dispatcher(
+        status_service=status_service,
+        stats_service=stats_service,
+        member_service=member_service,
+        message_service=message_service,
+    )
     dispatcher.include_router(setup_routers())
 
     try:
