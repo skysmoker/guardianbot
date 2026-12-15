@@ -55,6 +55,31 @@
 
 **Важно:** не выполнять `docker compose down -v`, `docker system prune`, `docker volume prune` и аналогичные операции — они удаляют данные/образы/тома.
 
+## 4.1. Сервис бота (этап 2)
+
+`docker-compose.yml` содержит сервис `bot` (образ `guardianbot-bot:0.2.0`, собирается из `docker/Dockerfile`, Python 3.12-slim, непривилегированный пользователь `guardian`):
+
+- `depends_on: postgres (condition: service_healthy)`;
+- в контейнер передаются только прикладные переменные: `TELEGRAM_BOT_TOKEN`, `ADMIN_IDS`, `POSTGRES_HOST=guardianbot-postgres`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `APP_ENV`, `LOG_LEVEL` (административные `POSTGRES_ADMIN_*` не передаются);
+- порты не публикуются; `mem_limit 128m`, `cpus 0.50`, `restart: unless-stopped`.
+
+Запуск после заполнения `.env` (`TELEGRAM_BOT_TOKEN`, `ADMIN_IDS`):
+
+```bash
+cd /opt/guardianbot
+sudo -n docker compose up -d --build bot
+sudo -n docker compose logs -f bot          # ожидается "Telegram API connected: @...", "Starting Long Polling"
+```
+
+Проверка без токена (разрешена, фиктивный токен не подставляется): контейнер завершается с `RuntimeError: TELEGRAM_BOT_TOKEN is not set`.
+
+## 4.2. GitHub и синхронизация
+
+- `origin` = `https://github.com/skysmoker/guardianbot.git`, ветка `main`.
+- После каждого подэтапа: `git status` → `git diff` → `git add` → `git commit -m "..."` → `git push origin main` (без `--force`).
+- PAT не хранится в репозитории, `.env`, `.git/config` или документации; для push использовался локальный helper вне проекта. Fine-grained PAT ограничен репозиторием `skysmoker/guardianbot`.
+- Ветка `main` защищена от принудительной перезаписи правилом процесса: history не переписывается.
+
 ## 5. Проверка работоспособности (что и как проверялось)
 
 `scripts/verify_infrastructure.sh` проверяет:

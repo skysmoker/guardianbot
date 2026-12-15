@@ -57,9 +57,32 @@
 - Внешний Git-remote не подключён; публикация — после согласования.
 - Системный Python 3.10.12 не изменялся; Python 3.12 будет в образе контейнера бота на этапе 2.
 
-## Этап 2 (не начат)
+## Этап 2. Telegram-интеграция и GitHub — В РАБОТЕ (ожидается токен Telegram)
 
-- Контейнер `guardianbot-bot` (Python 3.12), Telegram Bot API через Long Polling.
-- Бизнес-логика модерации/антиспама, тесты.
-- Redis — только при реальной необходимости.
-- Токен бота — через BotFather.
+| Шаг | Статус | Результат |
+|---|---|---|
+| A. Подключение GitHub | Готово | `origin` → `https://github.com/skysmoker/guardianbot.git`, ветка `main`; опубликованы `5623436`, `a233472`, `3efb8e8` |
+| 2.1 Структура приложения | Готово | `app/` (bot, config, logging_setup, handlers, services, database, middlewares), `docker/Dockerfile`, `requirements.txt`, сервис `bot` в Compose |
+| 2.2 Конфигурация | Частично | `.env` дополнен `TELEGRAM_BOT_TOKEN` (пуст) и `ADMIN_IDS`; приложение подключается к БД прикладной ролью `guardianbot` (не суперпользователь) |
+| 2.3 Минимальная функциональность | Готово | `/start`, `/help`, `/status` (только `ADMIN_IDS`), журналирование текстовых сообщений; код написан, ждёт реального токена для запуска |
+| 2.4 Проверки | Частично | образ собран (`guardianbot-bot:0.2.0`), 7 unit-тестов OK, подключение к PostgreSQL OK; проверка Telegram API и ответов бота — после передачи токена |
+
+### Проверки этапа 2 (факт)
+
+- `docker compose config -q` — OK; сервисы `postgres`, `bot`; порты на хосте ни у одного сервиса не публикуются.
+- `docker compose build bot` — успешно, образ `guardianbot-bot:0.2.0` (~160 MB, Python 3.12-slim, пользователь `guardian`).
+- Импорты в образе: `aiogram 3.20.0`, `asyncpg 0.30.0`, `dotenv`; модули `app.*` импортируются.
+- Unit-тесты в образе: 7 тестов, OK.
+- Подключение к PostgreSQL из контейнера бота в сети `guardianbot-network` с прикладной ролью: `role: guardianbot | superuser: False | db: guardianbot | PostgreSQL 17.6`.
+- Без токена контейнер завершается с `RuntimeError: TELEGRAM_BOT_TOKEN is not set` (фиктивный токен не подставляется); `.env` в образ не попадает, `POSTGRES_ADMIN_*` в контейнер бота не передаются.
+- Секретов в Git/GitHub нет; `.env` в Git не отслеживается; `backups/` игнорируется.
+- `mtproto-proxy` работает; `guardianbot-postgres` healthy; том `guardianbot-postgres-data` не пересоздавался.
+
+### Не сделано (ждёт токена Telegram и ADMIN_IDS)
+
+- Запуск контейнера `guardianbot-bot` и подключение к Telegram API (`getMe`), проверка ответов `/start`, `/help`, `/status`.
+- Проверка сохранности данных после пересоздания контейнера приложения и автоперезапуска (после запуска с токеном).
+
+## Этап 3 (не начат)
+
+- Модерация/антиспам, тесты; Redis только при необходимости.
