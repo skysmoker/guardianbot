@@ -17,7 +17,7 @@ from app.moderation.engine import (
     load_moderation_config,
     parse_disabled_rules,
 )
-from app.moderation.links import LinkRecord, analyze_links, classify_host, extract_urls, host_of
+from app.moderation.links import LinkRecord, analyze_links, classify_host, extract_urls, host_of, link_host
 from app.moderation.signals import is_near_duplicate, max_similarity, promo_hits, similarity
 from app.moderation.storage import ModerationAdmin, ModerationStats, ModerationStorage
 

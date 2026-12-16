@@ -15,6 +15,16 @@ from datetime import datetime
 from typing import Any, Optional
 from urllib.parse import urlparse
 
+from app.moderation.links import (
+    decode_obfuscated_url,
+    link_host as _links_link_host,
+    normalise_url,
+    scan_text_urls,
+    strip_url_punctuation,
+    text_link_url,
+    url_entity_fragment,
+)
+
 
 def _is_index(value: Any) -> bool:
     """Целое (не bool) значение — offset/length/user.id Telegram entity."""
@@ -23,7 +33,10 @@ def _is_index(value: Any) -> bool:
 
 logger = logging.getLogger("guardianbot.messages")
 
-URL_RE = re.compile(r"(https?://|www\.|t\.me/|telegram\.me/)", re.IGNORECASE)
+URL_RE = re.compile(
+    r"(https?://|www\.|(?<![a-zA-Z0-9.-])(?:t|telegram)\.me/|hxxps?://)",
+    re.IGNORECASE,
+)
 MAX_TEXT_FOR_HASH = 4096
 MAX_LINKS_PER_MESSAGE = 10
 MAX_HOSTS_PER_MESSAGE = 10
@@ -59,19 +72,9 @@ def text_hash(text: Optional[str]) -> Optional[str]:
 
 
 def link_host(url: str) -> Optional[str]:
-    """Хост ссылки без схемы, пути, query и fragment; None если не разобрать."""
-    raw = (url or "").strip()
-    if not raw:
-        return None
-    candidate = raw if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", raw) else "http://" + raw.lstrip("/")
-    try:
-        host = urlparse(candidate).hostname
-    except ValueError:
-        return None
-    if not host:
-        return None
-    host = host.lower().strip(".")
-    return host[:120] or None
+    """Хост ссылки без схемы, пути, query и fragment (единый с moderation, без www.);
+    None если не разобрать."""
+    return _links_link_host(url)
 
 
 def detect_message_type(message: Any) -> str:
@@ -102,23 +105,36 @@ def extract_text(message: Any) -> Optional[str]:
 def extract_features(message: Any) -> MessageFeatures:
     text = extract_text(message)
     message_type = detect_message_type(message)
-    # Ссылки могут быть в text, caption или сущностях text_link/url
+    # Ссылки могут быть в text, caption или сущностях url/text_link.
+    # Этап 6.4: единые с moderation правила (см. app/moderation/links.py):
+    #   - entity url — фрагмент text[offset:offset+length] (а не просто флаг);
+    #   - entity text_link — entity.url, только поддерживаемые схемы/домены;
+    #   - хвостовая пунктуация срезается; дедупликация — по normalise_url.
     entities = list(getattr(message, "entities", None) or []) + list(getattr(message, "caption_entities", None) or [])
     entity_links: list[str] = []
     entity_url = False
     for e in entities:
         etype = getattr(e, "type", None)
         if etype == "url":
-            entity_url = True
+            u = url_entity_fragment(e, text)
+            if u:
+                entity_url = True
+                entity_links.append(u)
         elif etype == "text_link":
-            entity_url = True
-            url = getattr(e, "url", None)
-            if url:
-                entity_links.append(str(url))
+            u = text_link_url(e)
+            if u:
+                entity_url = True
+                entity_links.append(u)
     text_links: list[str] = []
+    has_links_from_text = False
     if text:
-        for m in re.finditer(r"https?://[^\s<>\"]+|www\.[^\s<>\"]+|(?:t|telegram)\.me/[^\s<>\"]+", text, re.IGNORECASE):
-            text_links.append(m.group(0))
+        for _s, _e, raw, kind, _scheme in scan_text_urls(text):
+            if kind == "invalid_scheme":
+                continue
+            u = strip_url_punctuation(raw)
+            if u:
+                text_links.append(u)
+                has_links_from_text = True
     mention_names: list[str] = []
     if text:
         mention_names.extend(
@@ -155,7 +171,7 @@ def extract_features(message: Any) -> MessageFeatures:
             mention_names.append(f"tm:{offset}:{length}:{text[offset:offset + length].lower()}")
         has_text_mention = True
     all_links = text_links + entity_links
-    has_links = bool(URL_RE.search(text or "")) or entity_url
+    has_links = has_links_from_text or entity_url
     has_mentions = bool(mention_names) or has_text_mention or any(getattr(e, "type", None) == "mention" for e in entities)
     has_forward = bool(
         getattr(message, "forward_origin", None)
@@ -164,9 +180,25 @@ def extract_features(message: Any) -> MessageFeatures:
     )
     # Для будущей модерации достаточно количества и хостов ссылок (без пути/query)
     # и количества упоминаний (без имён). Лимит хостов — MAX_HOSTS_PER_MESSAGE.
-    hosts: list[str] = []
+    # Дедупликация — по normalise_url; хост — единый link_host. Обфусцированные
+    # hxxp(s):// считаются ссылками, но хост берётся из декодированного варианта
+    # (исходная строка остаётся обфусцированной).
+    uniq_links: list[str] = []
+    seen_links: set[str] = set()
     for raw in all_links:
-        host = link_host(raw)
+        key = normalise_url(raw)
+        if not key or key in seen_links:
+            continue
+        seen_links.add(key)
+        uniq_links.append(strip_url_punctuation(raw))
+    hosts: list[str] = []
+    for raw in uniq_links:
+        # tg:// — Telegram deep link: канонический хост t.me (как в analyze_links);
+        # хост из tg://resolve?domain=… («resolve») не является доменом.
+        if raw.lower().startswith("tg://"):
+            host: Optional[str] = "t.me"
+        else:
+            host = link_host(decode_obfuscated_url(raw) if raw.lower().startswith("hxxp") else raw)
         if host:
             hosts.append(host)
     uniq_hosts = list(dict.fromkeys(hosts))[:MAX_HOSTS_PER_MESSAGE]
@@ -178,7 +210,7 @@ def extract_features(message: Any) -> MessageFeatures:
         has_mentions=has_mentions,
         has_forward=has_forward,
         text_sha256=text_hash(text),
-        link_count=len(list(dict.fromkeys(l for l in all_links if l.strip()))),
+        link_count=len(uniq_links),
         mention_count=len(uniq_mentions),
         links_hosts=",".join(uniq_hosts)[:MAX_LINKS_HOSTS_STORAGE],
     )

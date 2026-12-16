@@ -319,7 +319,7 @@ class RetentionPolicyTest(unittest.TestCase):
     def test_link_host_extraction(self) -> None:
         self.assertEqual(link_host("https://example.com/a/b?token=secret#x"), "example.com")
         self.assertEqual(link_host("http://sub.Example.COM:8080/path"), "sub.example.com")
-        self.assertEqual(link_host("www.site.ru/page?q=1"), "www.site.ru")
+        self.assertEqual(link_host("www.site.ru/page?q=1"), "site.ru")
         self.assertEqual(link_host("t.me/channel/123"), "t.me")
         self.assertEqual(link_host("telegram.me/chat"), "telegram.me")
         self.assertIsNone(link_host(""))

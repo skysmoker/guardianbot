@@ -1,8 +1,19 @@
+# -*- coding: utf-8 -*-
 """Анализ ссылок и доменов: извлечение хостов, список подозрительных доменов.
 
 Важно: не считаем любую ссылку нарушением. Только домен из списка подозрительных
 (сокращатели, типичные спам-зоны, фишинг-маркеры) даёт признак; обычные ссылки
 на известные сайты — нет.
+
+Этап 6.4: модуль — единый источник примитивов разбора URL для messages.py и
+moderation (без полного рефакторинга в единый объект извлечения):
+  - strip_url_punctuation / normalise_url — очистка хвостовой пунктуации и
+    нормализованная форма для дедупликации (единая для обоих извлекателей);
+  - link_host — единый хост (нижний регистр, без www., без @-обфускации, ≤120);
+  - find_text_urls — ссылки из текста: http(s)/www/t.me, «голые» домены
+    (консервативно, по списку зон), hxxps/hxxp-обфускация, tg://, mailto:/прочие схемы;
+  - find_entity_urls — URL из entity: `url` (слайс offset/length), `text_link` (url);
+  - decode_obfuscated_url — hxxps/hxxp → https/http только для анализа хоста.
 """
 
 from __future__ import annotations
@@ -12,7 +23,7 @@ from dataclasses import dataclass
 from typing import Any, Iterable, Optional
 from urllib.parse import urlparse
 
-# Подозрительные зоны (проверяются по суффиксу хоста).
+# Подозрительные зоны (проверяются по TLD хоста, включая многоуровневые поддомены).
 SUSPICIOUS_ZONES: tuple[str, ...] = (
     ".zip", ".mov", ".top", ".xyz", ".tk", ".ml", ".ga", ".cf", ".gq", ".click", ".loan",
     ".buzz", ".rest", ".rup", ".icu", ".cyou", ".sbs", ".pw",
@@ -42,7 +53,80 @@ _COMMON_DOMAINS: frozenset[str] = frozenset({
     "wikipedia.org", "python.org", "docker.com", "microsoft.com", "apple.com", "telegram.org",
 })
 
-URL_IN_TEXT_RE = re.compile(    r"https?://[^\s<>\"']+|www\.[^\s<>\"']+|(?<![a-zA-Z0-9.-])(?:t|telegram)\.me/[^\s<>\"']+",
+# ---------------------------------------------------------------------------
+# Константы разбора URL
+
+URL_SCHEMES: frozenset[str] = frozenset({"http", "https"})
+OBFUSCATED_SCHEMES: frozenset[str] = frozenset({"hxxp", "hxxps"})
+TELEGRAM_SCHEMES: frozenset[str] = frozenset({"tg"})
+
+# Завершающая пунктуация, которая не является частью URL
+_TRAILING_PUNCT: str = ".,;:!?)»\"'"
+
+# Файловые расширения: «имя.md», «script.py», «картинка.png» — не веб-ссылки без схемы
+_FILE_EXTENSIONS: frozenset[str] = frozenset({
+    "md", "py", "pyc", "pyo", "js", "mjs", "cjs", "ts", "tsx", "jsx", "rb", "go", "java", "kt",
+    "c", "h", "cc", "cpp", "hpp", "cs", "php", "pl", "pm", "lua", "swift", "rs", "scala", "sh",
+    "bash", "zsh", "bat", "cmd", "ps1", "html", "htm", "css", "scss", "sass", "less", "xml", "xsl",
+    "json", "yaml", "yml", "toml", "ini", "cfg", "conf", "env", "log", "csv", "tsv", "txt", "rtf",
+    "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "pdf", "djvu", "epub", "fb2",
+    "png", "jpg", "jpeg", "gif", "bmp", "webp", "ico", "svg", "tif", "tiff", "heic", "psd", "eps",
+    "mp3", "wav", "flac", "aac", "ogg", "opus", "m4a", "wma", "midi", "mkv", "avi", "webm",
+    "m4v", "wmv", "flv", "3gp", "exe", "dll", "so", "dylib", "msi", "apk", "ipa", "deb",
+    "rpm", "dmg", "iso", "img", "bin", "torrent", "zip", "rar", "7z", "tar", "gz", "bz2", "xz",
+    "sql", "db", "sqlite", "bak", "tmp", "lock", "map", "wasm", "class", "jar", "whl", "egg",
+    "pem", "key", "crt", "cer", "p12", "pfx", "asc", "sig",
+})
+
+# Сокращения, которые не являются ссылками
+_NOT_A_LINK: frozenset[str] = frozenset({"т.е", "т.д", "т.п", "т.к", "и.о", "гг", "г.в", "н.э"})
+
+# Проверяемые доменные зоны для «голого» домена без пути (без "/"):
+# «example.com», «bit.ly», «vk.com» — ссылки, только если TLD в списке.
+_BARE_PATH_TLDS: frozenset[str] = frozenset({
+    "com", "net", "org", "edu", "gov", "mil", "int", "info", "biz", "name", "pro", "app",
+    "dev", "io", "ai", "co", "me", "tv", "cc", "gg", "to", "ly", "gl", "ru", "su", "by", "ua",
+    "kz", "uz", "ge", "am", "az", "md", "lt", "lv", "ee", "de", "fr", "it", "es", "pt", "nl",
+    "be", "ch", "at", "pl", "cz", "sk", "hu", "ro", "bg", "gr", "tr", "uk", "eu", "us", "ca",
+    "au", "nz", "br", "mx", "ar", "cl", "cn", "jp", "kr", "in", "id", "my", "sg", "hk", "tw",
+    "th", "vn", "ph", "ir", "il", "sa", "ae", "za", "ng", "ke", "eg", "ma", "pk", "bd", "lk",
+    "site", "online", "live", "club", "link", "work", "plus", "today", "news", "world", "space",
+    "store", "shop", "tech", "cloud", "blog", "wiki", "team", "life", "fun", "host", "press",
+    "icu", "pw", "top", "xyz", "tk", "ml", "ga", "cf", "gq", "click", "loan", "buzz", "rest",
+    "rup", "cyou", "sbs", "zip", "mov", "page", "website", "digital", "agency", "studio",
+    "design", "email", "group", "company", "solutions", "services", "social", "network",
+})
+# Для домена с путём (/…): тот же набор + кириллические и прочие известные зоны.
+_KNOWN_PATH_TLDS: frozenset[str] = _BARE_PATH_TLDS | frozenset({
+    "рф", "укр", "бел", "қаз", "срб", "мкд", "мон", "бг", "ел", "бел",
+})
+
+
+# ---------------------------------------------------------------------------
+# Регулярные выражения (единые для messages.py и moderation)
+
+# Веб-ссылки: http(s)://, www.*, t.me/telegram.me — t.me только как самостоятельный домен.
+URL_IN_TEXT_RE = re.compile(
+    r"https?://[^\s<>\"']+"
+    r"|www\.[^\s<>\"']+"
+    r"|(?<![a-zA-Z0-9.-])(?:t|telegram)\.me/[^\s<>\"']+",
+    re.IGNORECASE,
+)
+# Обфусцированные ссылки: hxxp://, hxxps://
+_OBFUSCATED_URL_RE = re.compile(r"hxxps?://[^\s<>\"']+", re.IGNORECASE)
+# Ссылки с нестандартной схемой: scheme://...
+_OTHER_SCHEME_RE = re.compile(r"(?<![A-Za-z0-9+.-])([a-zA-Z][a-zA-Z0-9+.-]{1,15})://[^\s<>\"']+")
+# mailto:
+_MAILTO_RE = re.compile(r"mailto:[^\s<>\"']+", re.IGNORECASE)
+
+# Кандидат «голого» домена: метки + TLD + порт + путь/query/fragment.
+# Не срабатывает на числа/даты (нет буквенного TLD) и на «т.е.», «e.g.» (TLD вне списка).
+_BARE_URL_RE = re.compile(
+    r"(?<![A-Za-z0-9._%+\-@])"
+    r"(?:[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}[A-Za-z0-9])?\.)+"
+    r"(?:[A-Za-z]{2,24}|xn--[A-Za-z0-9\-]{2,})"
+    r"(?::\d{1,5})?"
+    r"(?:[/?#][^\s<>\"']*)?",
     re.IGNORECASE,
 )
 
@@ -55,38 +139,327 @@ class LinkRecord:
     reason: str = ""
 
 
-def extract_urls(text: Optional[str], entities: Iterable[Any] = ()) -> list[str]:
-    """Извлекает URL из текста и сущностей text_link."""
-    urls: list[str] = []
-    if text:
-        urls.extend(m.group(0).rstrip(".,;:!?)»\"'") for m in URL_IN_TEXT_RE.finditer(text))
-    for e in entities or ():
-        if getattr(e, "type", None) == "text_link":
-            u = getattr(e, "url", None)
-            if u:
-                urls.append(str(u))
-    return list(dict.fromkeys(u.strip() for u in urls if u and u.strip()))
+# ---------------------------------------------------------------------------
+# Очистка/нормализация
+
+def strip_url_punctuation(url: Optional[str]) -> str:
+    """Убирает пробелы и завершающую пунктуацию: `https://bit.ly/abc.` → `https://bit.ly/abc`."""
+    return (url or "").strip().rstrip(_TRAILING_PUNCT).strip()
 
 
-def host_of(url: str) -> str:
-    """Хост URL в нижнем регистре без www. (для проверок домена)."""
+def _scheme_of(url: str) -> str:
+    m = re.match(r"^\s*([a-zA-Z][a-zA-Z0-9+.-]*)://", url or "")
+    return m.group(1).lower() if m else ""
+
+
+def normalise_url(url: Optional[str]) -> str:
+    """Нормализованная форма для дедупликации/сравнения: пунктуация срезается,
+    схема и хост (authority) — в нижний регистр; путь/query не меняются."""
+    u = strip_url_punctuation(url)
+    if not u:
+        return ""
+    scheme = _scheme_of(u)
+    if scheme:
+        rest = u.split("://", 1)[1]
+        authority, sep, tail = rest.partition("/")
+        return f"{scheme}://{authority.lower()}{sep}{tail}"
+    authority, sep, tail = u.partition("/")
+    return authority.lower() + sep + tail
+
+
+def _tld_of(host: str) -> str:
+    h = (host or "").lower().strip(".")
+    return h.rsplit(".", 1)[-1] if "." in h else ""
+
+
+def _is_file_candidate(candidate: str) -> bool:
+    """`readme.md`, `script.py`, `картинка.png`, `readme.zip` — имена файлов, а не сайты.
+    Ссылка с путём (`spam.top/file.zip`) файлом не считается (проверяется до /)."""
+    first = re.split(r"[/?#]", candidate.strip(), 1)[0]
+    host = first.split(":", 1)[0].strip(".")
+    return _tld_of(host) in _FILE_EXTENSIONS
+
+
+def _is_known_zone(tld: str, has_path: bool) -> bool:
+    if not tld:
+        return False
+    if tld.startswith("xn--"):
+        return True
+    return tld in (_KNOWN_PATH_TLDS if has_path else _BARE_PATH_TLDS)
+
+
+def is_bare_url(candidate: str) -> bool:
+    """Консервативная проверка «голого» домена (без схемы): ссылка или нет.
+
+    Ссылка, если: ≥1 метка + TLD (буквы 2–24 или xn--), нет @ (e-mail), TLD не
+    файловое расширение, TLD в проверяемом списке зон (для домена с путём — шире).
+    """
+    raw = (candidate or "").strip()
+    if not raw or "@" in raw:
+        return False
+    if (raw.startswith("-") or "-." in raw or ".-" in raw) and "/" not in raw:
+        return False
+    lower = raw.lower()
+    if any(lower == s or lower.startswith(s + ".") for s in _NOT_A_LINK):
+        return False
+    first = re.split(r"[/?#]", raw, 1)[0]
+    host = first.split(":", 1)[0].strip(".")
+    if "." not in host:
+        return False
+    labels = [p for p in host.split(".") if p]
+    if len(labels) < 2:
+        return False
+    tld = labels[-1].lower()
+    if not re.fullmatch(r"(?:[a-z]{2,24}|xn--[a-z0-9\-]{2,})", tld, re.IGNORECASE):
+        return False
+    if _is_file_candidate(raw):
+        return False
+    if first.startswith("-") or "-." in first:
+        # "bit.ly@evil.com" обрезается регуляркой до "bit.ly", затем @ → e-mail-подобное;
+        # дефис в начале/перед точкой ("-site.ru") не считаем доменом.
+        return False
+    has_path = len(re.split(r"[/?#]", raw, 1)) > 1
+    return _is_known_zone(tld, has_path)
+
+
+def decode_obfuscated_url(url: str) -> str:
+    """Безопасное декодирование hxxps/hxxp → https/http ТОЛЬКО для анализа хоста/правил.
+    Исходная строка остаётся обфусцированной (не считается обычным проверенным URL)."""
     raw = (url or "").strip()
+    m = re.match(r"(?i)^hxxp(s?)://(.*)$", raw)
+    if not m:
+        return ""
+    return ("https" if m.group(1) else "http") + "://" + m.group(2)
+
+
+# ---------------------------------------------------------------------------
+# Разбор текста
+
+def _scan_scheme_spans(text: str) -> list[tuple[int, int]]:
+    return [(m.start(), m.end()) for m in _OTHER_SCHEME_RE.finditer(text)]
+
+
+def scan_text_urls(text: Optional[str]) -> list[tuple[int, int, str, str, str]]:
+    """Внутренний разбор текста → [(start, end, raw, kind, scheme)] в порядке позиций.
+
+    kind: "web" (http(s)/www/t.me/«голый» домен), "obfuscated" (hxxp(s)://),
+          "telegram" (tg://), "invalid_scheme" (mailto:, javascript:, data: и прочие).
+    """
+    if not text:
+        return []
+    found: list[tuple[int, int, str, str, str]] = []
+
+    def overlaps(s: int, e: int) -> bool:
+        return any(not (e <= a or s >= b) for a, b, *_ in found)
+
+    def push(s: int, e: int, raw: str, kind: str, scheme: str) -> None:
+        if strip_url_punctuation(raw):
+            found.append((s, e, raw, kind, scheme))
+
+    # Правка границ: если совпадение заканчивается «склеенной» последовательностью
+    # латиница/цифры/точка/дефис (например "word2.t.me/x" разбивается lookbehind'ом
+    # на "2.t.me/x"), «голый» кандидат отбрасывается. t.me/telegram.me/… тоже
+    # проверяется на границу слева (исключает "foo.t.me/x").
+    def glued_left(text: str, start: int) -> bool:
+        return start > 0 and re.match(r"[A-Za-z0-9._%+\-]", text[start - 1]) is not None
+
+    def glued_dot_left(text: str, start: int) -> bool:
+        """Не начинаем «голый» домен с метки после точки/дефиса/слова (word2.example.com)."""
+        return start > 0 and re.match(r"[A-Za-z0-9\-]", text[start - 1]) is not None
+
+    # 1) http(s)/www/t.me/telegram.me
+    for m in URL_IN_TEXT_RE.finditer(text):
+        raw = m.group(0)
+        start = m.start()
+        scheme = _scheme_of(raw)
+        if scheme in URL_SCHEMES:
+            # http(s):// может стоять внутри/после произвольного текста (пример: "xhttps://…")
+            pass
+        elif raw.lower().startswith("www."):
+            scheme = "www"
+            # Граница слева для www.: не продолжаем www. внутри слова из букв/цифр/'_'
+            # ("wwww.site.ru"), но допускаем слитный русский текст ("Смотриwww.example.com").
+            if start > 0 and re.match(r"[A-Za-z0-9_]", text[start - 1]):
+                continue
+        else:
+            scheme = "t.me"
+            if glued_dot_left(text, start):
+                continue
+        push(start, m.end(), raw, "web", scheme)
+    # 2) hxxp(s)://
+    for m in _OBFUSCATED_URL_RE.finditer(text):
+        if not overlaps(m.start(), m.end()) and not glued_left(text, m.start()):
+            push(m.start(), m.end(), m.group(0), "obfuscated", _scheme_of(m.group(0)))
+    # 3) tg://
+    for m in _OTHER_SCHEME_RE.finditer(text):
+        if overlaps(m.start(), m.end()) or glued_left(text, m.start()):
+            continue
+        scheme = m.group(1).lower()
+        if scheme in TELEGRAM_SCHEMES:
+            push(m.start(), m.end(), m.group(0), "telegram", scheme)
+    # 4) mailto: и прочие нестандартные схемы (не веб-ссылки; в хост не идут)
+    for m in _MAILTO_RE.finditer(text):
+        if not overlaps(m.start(), m.end()) and not glued_left(text, m.start()):
+            push(m.start(), m.end(), m.group(0), "invalid_scheme", "mailto")
+    for m in _OTHER_SCHEME_RE.finditer(text):
+        if overlaps(m.start(), m.end()) or glued_left(text, m.start()):
+            continue
+        scheme = m.group(1).lower()
+        if scheme in URL_SCHEMES or scheme in OBFUSCATED_SCHEMES or scheme in TELEGRAM_SCHEMES:
+            continue
+        push(m.start(), m.end(), m.group(0), "invalid_scheme", scheme)
+    # 5) «голые» домены (без схемы)
+    for m in _BARE_URL_RE.finditer(text):
+        if overlaps(m.start(), m.end()):
+            continue
+        start = m.start()
+        # Граница слева: «голый» домен не начинается сразу после буквы/цифры/дефиса/
+        # подчёркивания (word2.t.me/x, wwww.site.ru), но может — после пробела, запятой,
+        # скобки, двоеточия, начала строки. Точка слева — допустима только после
+        # конца предложения с пробелом («См. example.com»: перед ним пробел).
+        if start and re.match(r"[A-Za-z0-9_\-]", text[start - 1]) is not None:
+            continue
+        raw = m.group(0)
+        # Домен внутри e-mail: user@example.com, user.name@mail.example.org и т.п.
+        # (слева @, внутри @ или сразу справа @) — не ссылка.
+        if "@" in raw or (start > 0 and text[start - 1] == "@"):
+            continue
+        tail = text[m.end():]
+        sep_pos = re.search(r"[\s,;()\[\]<>\"']", tail)
+        rest = tail[:sep_pos.start()] if sep_pos else tail
+        if rest.startswith("@") or "." in rest and "@" in rest:
+            continue
+        if is_bare_url(strip_url_punctuation(raw)):
+            push(start, m.end(), raw, "web", "")
+    found.sort(key=lambda x: x[0])
+    return found
+
+
+def find_text_urls(text: Optional[str]) -> list[tuple[str, str, str]]:
+    """Ссылки из текста → [(url, kind, scheme)]. Только web / obfuscated / telegram;
+    invalid_scheme сюда не попадает (см. scan_text_urls)."""
+    out: list[tuple[str, str, str]] = []
+    for _s, _e, raw, kind, scheme in scan_text_urls(text):
+        if kind == "invalid_scheme":
+            continue
+        out.append((strip_url_punctuation(raw), kind, scheme))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Entities
+
+def _entity_slice(text: Optional[str], offset: Any, length: Any) -> str:
+    """Фрагмент текста по offset/length entity (int, не bool; границы проверяются)."""
+    if not isinstance(offset, int) or isinstance(offset, bool):
+        return ""
+    if not isinstance(length, int) or isinstance(length, bool):
+        return ""
+    if offset < 0 or length <= 0 or not text or offset >= len(text):
+        return ""
+    return text[offset:offset + length]
+
+
+def url_entity_fragment(e: Any, text: Optional[str]) -> str:
+    """URL из entity `url`: text[offset:offset+length], только если он похож на ссылку.
+    Пустая/невалидная entity или фрагмент-не-ссылка → ""."""
+    offset = getattr(e, "offset", None)
+    length = getattr(e, "length", None)
+    fragment = strip_url_punctuation(_entity_slice(text, offset, length))
+    if not fragment:
+        return ""
+    lower = fragment.lower()
+    if lower.startswith(("http://", "https://", "hxxp://", "hxxps://")):
+        return fragment
+    if _scheme_of(fragment):
+        # mailto:/javascript:/tg://… — обрабатываются как в тексте (scheme-aware)
+        return fragment
+    if lower.startswith(("www.", "t.me/", "telegram.me/")):
+        return fragment
+    if is_bare_url(fragment):
+        return fragment
+    return ""
+
+
+def text_link_url(e: Any) -> str:
+    """URL из entity `text_link` (entity.url): пустой/неподдерживаемая схема → "".
+    Поддерживаются http(s)://, hxxp(s)://, tg://, «голый» домен/www/t.me.
+    mailto:, javascript:, data:, ftp: и прочие схемы → "" (не веб-ссылка, в suspicious не идут)."""
+    u = getattr(e, "url", None)
+    raw = str(u).strip() if u else ""
     if not raw:
         return ""
+    cleaned = strip_url_punctuation(raw)
+    if not cleaned:
+        return ""
+    scheme = _scheme_of(cleaned)
+    if scheme in URL_SCHEMES or scheme in OBFUSCATED_SCHEMES or scheme in TELEGRAM_SCHEMES:
+        return cleaned
+    if scheme:
+        return ""
+    lower = cleaned.lower()
+    if lower.startswith("www.") or re.match(r"(?:t|telegram)\.me/", lower):
+        return cleaned
+    if is_bare_url(cleaned):
+        return cleaned
+    return ""
+
+
+def find_entity_urls(entities: Iterable[Any], text: Optional[str]) -> list[str]:
+    """URL из entity: type="url" (по offset/length) и type="text_link" (entity.url)."""
+    urls: list[str] = []
+    for e in entities or ():
+        etype = getattr(e, "type", None)
+        if etype == "url":
+            u = url_entity_fragment(e, text)
+            if u:
+                urls.append(u)
+        elif etype == "text_link":
+            u = text_link_url(e)
+            if u:
+                urls.append(u)
+    return urls
+
+
+# ---------------------------------------------------------------------------
+# Хост и классификация
+
+def link_host(url: str) -> Optional[str]:
+    """Единый хост ссылки (messages и moderation): нижний регистр, без схемы/пути/query/
+    fragment, без www., без @-обфускации, ≤120 символов. None если не разобрать."""
+    raw = (url or "").strip()
+    if not raw:
+        return None
     candidate = raw if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", raw) else "http://" + raw.lstrip("/")
     try:
         host = urlparse(candidate).hostname or ""
     except ValueError:
+        return None
+    if not host:
+        return None
+    norm = host.lower().strip(".").removeprefix("www.")
+    return norm[:120] or None
+
+
+def host_of(url: str) -> str:
+    """Хост URL для проверок домена (как и прежде: при @ в authority возвращает host@)."""
+    raw = (url or "").strip()
+    if not raw:
         return ""
-    if "@" in raw.split("://", 1)[-1].split("/", 1)[0]:
-        # @-обфускация: user@host — сохраняем маркер для classify_host
-        return (host + "@") if host else ""
-    return host.lower().strip(".").removeprefix("www.")
+    h = link_host(raw)
+    if h is None:
+        return ""
+    try:
+        if "@" in raw.split("://", 1)[-1].split("/", 1)[0]:
+            return h + "@"  # @-обфускация: user@host → маркер для classify_host
+    except ValueError:
+        pass
+    return h
 
 
 def classify_host(host: str) -> tuple[bool, str]:
     """Проверяет домен по списку подозрительных. Возвращает (подозрительный, причина)."""
-    h = (host or "").lower()
+    h = (host or "").lower().strip(".")
     if not h:
         return False, ""
     if "@" in h:
@@ -95,14 +468,11 @@ def classify_host(host: str) -> tuple[bool, str]:
     for domain in SUSPICIOUS_DOMAINS:
         if host_no_www == domain or host_no_www.endswith("." + domain):
             return True, f"домен {domain}"
-    for zone in SUSPICIOUS_ZONES:
-        # корень = метка перед зоной без '.' (www, sub-домены не считаются "много меток")
-        root = host_no_www[: -len(zone)]
-        if host_no_www.endswith(zone) and root and "." not in root:
-            # одиночные популярные домены с обычной зоной (например .info) не флагуем
-            if zone in _SHORT_COMMON_TLDS and host_no_www in _COMMON_DOMAINS:
-                continue
-            return True, f"зона {zone}"
+    # Зоны: по TLD хоста (любая глубина поддоменов: a.b.example.xyz, foo.bar.baz.top)
+    tld = "." + host_no_www.rsplit(".", 1)[-1] if "." in host_no_www else ""
+    if tld and tld in SUSPICIOUS_ZONES:
+        if not (tld in _SHORT_COMMON_TLDS and host_no_www in _COMMON_DOMAINS):
+            return True, f"зона {tld}"
     for marker in SUSPICIOUS_HOST_MARKERS:
         if marker in h:
             return True, f"маркер {marker}"
@@ -112,9 +482,47 @@ def classify_host(host: str) -> tuple[bool, str]:
     return False, ""
 
 
+# ---------------------------------------------------------------------------
+# Публичные функции (совместимость)
+
+def extract_urls(text: Optional[str], entities: Iterable[Any] = ()) -> list[str]:
+    """URL из текста и entity (url, text_link): хвостовая пунктуация срезается,
+    дедупликация по normalise_url, технические строки нестандартных схем не входят
+    (кроме tg:// и hxxp(s):// — они остаются в списке со своей исходной формой)."""
+    urls: list[str] = []
+    if text:
+        for _s, _e, raw, kind, _scheme in scan_text_urls(text):
+            if kind == "invalid_scheme":
+                continue
+            u = strip_url_punctuation(raw)
+            if u:
+                urls.append(u)
+    urls.extend(find_entity_urls(entities, text))
+    seen: set[str] = set()
+    out: list[str] = []
+    for u in urls:
+        key = normalise_url(u)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        out.append(strip_url_punctuation(u))
+    return out
+
+
 def analyze_links(text: Optional[str], entities: Iterable[Any] = ()) -> list[LinkRecord]:
     result: list[LinkRecord] = []
     for url in extract_urls(text, entities):
+        scheme = _scheme_of(url)
+        if scheme in OBFUSCATED_SCHEMES:
+            host = link_host(decode_obfuscated_url(url)) or ""
+            suspicious, reason = classify_host(host)
+            if not suspicious:
+                suspicious, reason = True, "обфускация hxxp(s)"
+            result.append(LinkRecord(url=url, host=host, suspicious=suspicious, reason=reason))
+            continue
+        if scheme in TELEGRAM_SCHEMES:
+            result.append(LinkRecord(url=url, host="t.me", suspicious=False, reason=""))
+            continue
         host = host_of(url)
         suspicious, reason = classify_host(host)
         result.append(LinkRecord(url=url, host=host, suspicious=suspicious, reason=reason))
