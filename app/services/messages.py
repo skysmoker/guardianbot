@@ -15,6 +15,12 @@ from datetime import datetime
 from typing import Any, Optional
 from urllib.parse import urlparse
 
+
+def _is_index(value: Any) -> bool:
+    """Целое (не bool) значение — offset/length/user.id Telegram entity."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 logger = logging.getLogger("guardianbot.messages")
 
 URL_RE = re.compile(r"(https?://|www\.|t\.me/|telegram\.me/)", re.IGNORECASE)
@@ -125,9 +131,32 @@ def extract_features(message: Any) -> MessageFeatures:
         length = getattr(e, "length", None)
         if isinstance(offset, int) and isinstance(length, int) and text:
             mention_names.append(text[offset:offset + length].lstrip("@").lower())
+    # text_mention: упоминание пользователя без публичного username.
+    # Уникальность — по user.id; при отсутствии id (тестовый/некорректный
+    # объект) — безопасный fallback по offset/length entity. Префикс "tm:"
+    # исключает пересечение ключей с именами @username и флагом "tm" (см. has_mentions).
+    has_text_mention = False
+    for e in entities:
+        if getattr(e, "type", None) != "text_mention":
+            continue
+        offset = getattr(e, "offset", None)
+        length = getattr(e, "length", None)
+        if not _is_index(offset) or offset < 0 or not _is_index(length) or length <= 0:
+            # некорректная сущность — пропускаем
+            continue
+        user = getattr(e, "user", None)
+        uid = getattr(user, "id", None)
+        if _is_index(uid):
+            # user.id — основной ключ уникальности
+            mention_names.append(f"tm:{uid}")
+        elif text and offset < len(text):
+            # fallback: нет валидного user.id — ключ по offset/length и срезу
+            # текста (разные смещения одного и того же display-name не склеиваются)
+            mention_names.append(f"tm:{offset}:{length}:{text[offset:offset + length].lower()}")
+        has_text_mention = True
     all_links = text_links + entity_links
     has_links = bool(URL_RE.search(text or "")) or entity_url
-    has_mentions = bool(mention_names) or any(getattr(e, "type", None) == "mention" for e in entities)
+    has_mentions = bool(mention_names) or has_text_mention or any(getattr(e, "type", None) == "mention" for e in entities)
     has_forward = bool(
         getattr(message, "forward_origin", None)
         or getattr(message, "forward_from", None)
