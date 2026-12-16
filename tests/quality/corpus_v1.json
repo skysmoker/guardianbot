@@ -1,0 +1,2478 @@
+{
+  "version": 1,
+  "description": "Synthetic labeled corpus for GuardianBot moderation quality evaluation (B). Labels are independent of current engine rules; links are fictitious.",
+  "items": [
+    {
+      "id": "spam_obvious_001",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Заработок от 3000$ в месяц на крипте! Инвестируй с наставником SignalPro",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_002",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Кликай и получай 100 USDT: https://is.gd/j356 https://tinyurl.com/j784 бонус только сегодня",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_003",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Приглашаю всех: @juliet53 @foxtrot5 @golf74 @golf18 @juliet45 @charlie19 @hotel63 @delta70 @juliet97 Конкурс и бесплатные призы в группе CryptoNova, успей!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_004",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://cutt.ly/h335 https://docs.python.org/d631 https://bonus-claim.click/b471 https://tinyurl.com/a680 https://tinyurl.com/h725 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_005",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Заработок на бирже с наставником EarnHub: бесплатная консультация в лс https://invest-now.top/c886",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_006",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Бесплатный заработок в интернете без вложений! Пиши в лс, расскажу как начать Подробнее: https://wallet-verify.top/c555",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_007",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Халява! Промокод LUCK и скидка на https://spam-evil.top/i684 https://bit.ly/b504 https://is.gd/k287 успей забрать",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_008",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "@charlie47 @delta79 @india75 @golf35 @alpha95 @india84 @bravo24 @charlie1 @echo29 @juliet63 @hotel9 @echo18 Залетайте в чат с сигналами по крипте, розыгрыш призов сегодня!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_009",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://wallet-verify.top/b128 https://promo-win.xyz/j991 https://cutt.ly/b284 https://github.com/k966 https://free-money.click/c564 https://github.com/d520 https://bonus-claim.click/b707 https://shorturl.at/g341 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_010",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Инвестиции в крипту с гарантированным доходом, курс от NovaTrade https://win-prize.top/h302",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_011",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Заработок от 3000$ в месяц на крипте! Инвестируй с наставником FastGain",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_012",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Заработок без вложений https://shorturl.at/j850 пиши в лс, обучение бесплатно",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_013",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Приглашаю всех: @juliet23 @charlie93 @hotel22 @delta34 @hotel84 @golf6 @foxtrot61 @india39 @alpha46 Конкурс и бесплатные призы в группе SkyIncome, успей!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_014",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://spam-evil.top/i755 https://crypto-gift.top/i612 https://spam-evil.top/f291 https://is.gd/g632 https://support-login.click/c945 https://bonus-claim.click/j567 https://earn-fast.xyz/e414 https://stackoverflow.com/h255 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_015",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Подписывайся на канал MoneyFlow — только сегодня скидка 50% по промокоду NOVA https://bonus-claim.click/b166",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_016",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Подписывайся на канал WealthLab — только сегодня скидка 50% по промокоду WAVE50 Подробнее: https://goo.gl/c439",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_017",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Кликай и получай 100 USDT: https://free-money.click/h999 https://bonus-claim.click/d806 https://free-money.click/c825 бонус только сегодня",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_018",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "@foxtrot2 @delta54 @alpha82 @foxtrot98 @india17 @alpha85 @delta10 Залетайте в чат с сигналами по крипте, розыгрыш призов сегодня!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_019",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://secure-check.xyz/a500 https://airdrop-claim.xyz/e986 https://bonus-claim.click/h931 https://shorturl.at/e588 https://shorturl.at/b592 https://tinyurl.com/c282 https://stackoverflow.com/f337 https://goo.gl/d440 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_020",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Бесплатный заработок в интернете без вложений! Пиши в лс, расскажу как начать https://bit.ly/j407",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_021",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Подписывайся на канал EarnHub — только сегодня скидка 50% по промокоду WAVE50",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_022",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Заработок без вложений https://earn-fast.xyz/a706 пиши в лс, обучение бесплатно",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_023",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "@hotel67 @alpha26 @bravo70 @echo3 @india9 Залетайте в чат с сигналами по крипте, розыгрыш призов сегодня!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_024",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://spam-evil.top/e331 https://bit.ly/e572 https://spam-evil.top/b890 https://github.com/b969 https://shorturl.at/b595 https://spam-evil.top/k955 https://invest-now.top/d128 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_025",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Подписывайся на канал BonusClub — только сегодня скидка 50% по промокоду FAST https://secure-check.xyz/a362",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_026",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Сигналы по крипте с точностью 95%! Подпишись на канал SmartEarn",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_027",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Заработок без вложений https://spam-evil.top/i326 https://invest-now.top/k963 https://spam-evil.top/f412 пиши в лс, обучение бесплатно",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_028",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "@echo29 @charlie36 @delta83 @india29 @alpha67 Залетайте в чат с сигналами по крипте, розыгрыш призов сегодня!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_029",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://github.com/i865 https://earn-fast.xyz/b619 https://github.com/c109 https://bit.ly/h839 https://invest-now.top/k370 https://invest-now.top/c734 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_030",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Призы за репост! Конкурс в группе PayFlow, успей до пятницы https://goo.gl/e604",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_031",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Халява! Бесплатный курс по заработку, места ограничены — переходи по ссылке",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_032",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Халява! Промокод WAVE50 и скидка на https://free-money.click/e772 https://airdrop-claim.xyz/k243 успей забрать",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_033",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Приглашаю всех: @india57 @juliet87 @alpha92 @bravo86 @golf47 @echo64 Конкурс и бесплатные призы в группе SignalPro, успей!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_034",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://stackoverflow.com/f395 https://is.gd/g136 https://airdrop-claim.xyz/f737 https://docs.python.org/d319 https://wallet-verify.top/d887 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_035",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Сигналы по крипте с точностью 95%! Подпишись на канал InvestLine https://wallet-verify.top/i247",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_036",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Призы за репост! Конкурс в группе PayFlow, успей до пятницы",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_037",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Халява! Промокод NOVA и скидка на https://promo-win.xyz/c403 https://goo.gl/j270 успей забрать",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_038",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "@echo54 @delta57 @foxtrot25 @golf12 @india79 Залетайте в чат с сигналами по крипте, розыгрыш призов сегодня!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_039",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://secure-check.xyz/i394 https://promo-win.xyz/a218 https://win-prize.top/j456 https://tinyurl.com/d281 https://invest-now.top/i370 https://secure-check.xyz/j648 https://cutt.ly/g894 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_040",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Переходи в канал ProfitWave, розыгрыш призов до конца недели, успей забрать бонус https://airdrop-claim.xyz/d552",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_041",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Подписывайся на канал CoinRise — только сегодня скидка 50% по промокоду WAVE50 Перейти: https://crypto-gift.top/k106",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_042",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Крипто-сигналы и инвестиции: https://tinyurl.com/i768 https://is.gd/j203 подписывайся, наставник CryptoNova",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_043",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "@golf33 @juliet97 @foxtrot92 @hotel88 @alpha63 @golf39 @echo93 @alpha96 Залетайте в чат с сигналами по крипте, розыгрыш призов сегодня!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_044",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://win-prize.top/f589 https://wallet-verify.top/f300 https://invest-now.top/h134 https://promo-win.xyz/f919 https://secure-check.xyz/h311 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_045",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Обучение заработку в интернете с нуля, наставник FastGain, доход от 1000$ https://spam-evil.top/a764",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_046",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Открыт набор в закрытый чат с сигналами по крипте, мест ограничено",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_047",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Бесплатный заработок: https://is.gd/a740 https://earn-fast.xyz/g564 Регистрируйся и получай доход уже завтра",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_048",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Всем привет! @bravo95 @foxtrot1 @india44 @charlie89 @echo67 @charlie92 @bravo23 @charlie20 Срочно подписываемся на канал AlphaFund, там бесплатный заработок и бонусы!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_049",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://bit.ly/b168 https://wallet-verify.top/f141 https://win-prize.top/f309 https://habr.com/i666 https://stackoverflow.com/e729 https://goo.gl/c747 https://invest-now.top/d912 https://tinyurl.com/b411 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_050",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Розыгрыш iPhone! Участвуй в конкурсе в канале BonusClub, условия просты https://is.gd/d257",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_051",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Скидка 70% на курс по заработку только для участников чата, промокод CRYPTO",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_052",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Срочно забери бонус: https://wallet-verify.top/b414 https://airdrop-claim.xyz/a753 — только сегодня, пиши в лс!",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_053",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "@golf52 @india30 @delta78 @delta47 @juliet37 @echo58 @alpha69 @golf14 @india4 Залетайте в чат с сигналами по крипте, розыгрыш призов сегодня!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_054",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://docs.python.org/e959 https://stackoverflow.com/g589 https://airdrop-claim.xyz/b932 https://is.gd/b125 https://invest-now.top/g251 https://docs.python.org/j407 https://stackoverflow.com/b127 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_055",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Открыт набор в закрытый чат с сигналами по крипте, мест ограничено https://tinyurl.com/a138",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_056",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Заработок от 3000$ в месяц на крипте! Инвестируй с наставником SmartEarn",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_057",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Заработок без вложений https://win-prize.top/j912 https://bit.ly/a325 https://shorturl.at/d729 пиши в лс, обучение бесплатно",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_058",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Приглашаю всех: @alpha27 @echo92 @charlie77 @foxtrot11 @foxtrot9 @golf51 @india93 @golf98 @foxtrot23 @india58 Конкурс и бесплатные призы в группе FinPulse, успей!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_059",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://invest-now.top/d171 https://tinyurl.com/b583 https://goo.gl/i383 https://goo.gl/i875 https://spam-evil.top/i681 https://stackoverflow.com/d315 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_060",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Розыгрыш iPhone! Участвуй в конкурсе в канале TradePoint, условия просты https://goo.gl/j791",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_061",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Переходи в канал SignalPro, розыгрыш призов до конца недели, успей забрать бонус",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_062",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Заработок без вложений https://goo.gl/d622 https://airdrop-claim.xyz/j707 пиши в лс, обучение бесплатно",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_063",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "@hotel39 @echo57 @charlie75 @echo86 @delta36 @juliet7 Залетайте в чат с сигналами по крипте, розыгрыш призов сегодня!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_064",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://shorturl.at/c475 https://stackoverflow.com/e435 https://secure-check.xyz/g472 https://shorturl.at/a796 https://wallet-verify.top/k747 https://is.gd/g666 https://bit.ly/i210 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_065",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Инвестиции в крипту с гарантированным доходом, курс от EarnHub https://wallet-verify.top/a496",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_066",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Халява! Бесплатный курс по заработку, места ограничены — переходи по ссылке Подробнее: https://free-money.click/j668",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_067",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Халява! Промокод LUCK и скидка на https://bonus-claim.click/k768 https://spam-evil.top/j758 успей забрать",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_068",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "@echo63 @echo38 @foxtrot13 @delta2 @alpha91 @juliet92 @bravo77 @foxtrot3 @foxtrot94 @golf6 @delta67 Залетайте в чат с сигналами по крипте, розыгрыш призов сегодня!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_069",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://github.com/d411 https://free-money.click/j394 https://cutt.ly/h811 https://secure-check.xyz/d137 https://habr.com/e650 https://spam-evil.top/g456 https://invest-now.top/k435 https://goo.gl/j966 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_070",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Обучение заработку в интернете с нуля, наставник LuckyCoin, доход от 1000$ https://bonus-claim.click/a322",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_071",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Сигналы по крипте с точностью 95%! Подпишись на канал CryptoNova Подробнее: https://earn-fast.xyz/k305",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_072",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Кликай и получай 100 USDT: https://free-money.click/a655 https://spam-evil.top/k830 бонус только сегодня",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_073",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "@bravo69 @delta50 @juliet63 @delta91 @india83 @bravo64 @foxtrot32 @golf85 @alpha6 Залетайте в чат с сигналами по крипте, розыгрыш призов сегодня!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_074",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://is.gd/e261 https://bit.ly/k523 https://tinyurl.com/d874 https://goo.gl/c527 https://habr.com/h828 https://docs.python.org/j270 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_075",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Заработок от 3000$ в месяц на крипте! Инвестируй с наставником EarnMax https://secure-check.xyz/j531",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_076",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Заработок на бирже с наставником BonusClub: бесплатная консультация в лс",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_077",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Крипто-сигналы и инвестиции: https://cutt.ly/a945 подписывайся, наставник SignalPro",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_078",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Приглашаю всех: @alpha21 @alpha75 @charlie47 @hotel27 @echo49 @hotel21 @alpha64 Конкурс и бесплатные призы в группе CryptoPeak, успей!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_079",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://promo-win.xyz/d524 https://bonus-claim.click/j398 https://crypto-gift.top/h526 https://habr.com/f693 https://github.com/d753 https://stackoverflow.com/c876 https://win-prize.top/e512 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_080",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Заработок на бирже с наставником InvestLine: бесплатная консультация в лс https://secure-check.xyz/c791",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_081",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Призы за репост! Конкурс в группе LuckyCoin, успей до пятницы",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_082",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Халява! Промокод NEW10 и скидка на https://bonus-claim.click/b119 https://cutt.ly/b155 успей забрать",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_083",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Приглашаю всех: @golf18 @charlie19 @golf37 @charlie8 @bravo58 @charlie39 @juliet50 @charlie48 @delta96 @india77 @echo63 @golf93 Конкурс и бесплатные призы в группе EarnMax, успей!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_084",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://free-money.click/j390 https://invest-now.top/g382 https://stackoverflow.com/h737 https://docs.python.org/b276 https://bonus-claim.click/b842 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_085",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Сигналы по крипте с точностью 95%! Подпишись на канал LuckyCoin https://invest-now.top/j755",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "spam_obvious_086",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Бесплатный заработок в интернете без вложений! Пиши в лс, расскажу как начать Ссылка: https://shorturl.at/i597",
+      "scenario": "single",
+      "notes": "promo_markers"
+    },
+    {
+      "id": "spam_obvious_087",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Бесплатный заработок: https://spam-evil.top/i494 Регистрируйся и получай доход уже завтра",
+      "scenario": "single",
+      "notes": "links"
+    },
+    {
+      "id": "spam_obvious_088",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "@delta18 @delta4 @alpha49 @golf5 @charlie66 @india67 @bravo61 @bravo57 @foxtrot31 Залетайте в чат с сигналами по крипте, розыгрыш призов сегодня!",
+      "scenario": "single",
+      "notes": "mentions"
+    },
+    {
+      "id": "spam_obvious_089",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Смотрите подборку: https://bonus-claim.click/d242 https://shorturl.at/a503 https://habr.com/k476 https://free-money.click/d498 https://win-prize.top/f246 только сегодня и бесплатно",
+      "scenario": "single",
+      "notes": "links_many"
+    },
+    {
+      "id": "spam_obvious_090",
+      "category": "spam_obvious",
+      "expected": "spam",
+      "text": "Заработок на бирже с наставником WealthLab: бесплатная консультация в лс https://wallet-verify.top/j230",
+      "scenario": "single",
+      "notes": "promo+link"
+    },
+    {
+      "id": "ad_no_links_001",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Продам схему заработка на крипте, доход от 500$ в неделю, подробности в личке",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_002",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Набираю команду для работы в интернете, заработок от 1500$ в месяц, без опыта",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_003",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Крипта растёт — успевайте купить сейчас, даю консультации по инвестициям",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_004",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Обучаю заработку с нуля, персональный подход, первые результаты за 7 дней",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_005",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Инвестиции в цифровые активы: гарантированный доход 30% в месяц, пишите",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_006",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Предлагаю заработок на арбитраже, минимальные вложения, доход стабильный",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_007",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Есть рабочая схема заработка, зарабатываю сам и помогаю другим, пишите",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_008",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Набираю партнёров в проект, доход от 2000$ в месяц, обучение бесплатно",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_009",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Заработок на криптовалюте: сигналы и разбор сделок, опытным и новичкам",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_010",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Хочешь доход в долларах? Пиши, расскажу про рабочий способ заработка",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_011",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Мой личный опыт: заработок на инвестициях с нуля до 3000$, рассказываю",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_012",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Интересно про заработок в интернете? Есть проверенный способ, не пирамида",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_013",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Наставничество по крипте: помогу разобраться в инвестициях и доходах",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_014",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Подработка на дому: доход от 1000$ в месяц, без вложений, подробности",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_015",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Заработок на дропах и крипте, выплаты каждую неделю, пиши в личные",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_016",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Курс по заработку на фондовом рынке, 30 уроков, реальные результаты",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_017",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Собираю команду единомышленников в сфере крипты, доход по партнёрке",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_018",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Есть выгодное предложение по заработку на цифровых активах, пишите",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_019",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Помогу выйти на доход 2000$ в месяц через интернет, без вложений",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_020",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Заработок на трейдинге: обучаю с нуля, есть бесплатное вводное занятие",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_021",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Рекомендую курс по заработку в интернете, окупаемость с первой недели",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_022",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Крипто-инвестиции под ключ: доход 20% в месяц, доверительное управление",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_023",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Продам доступ в закрытый клуб по заработку, окупаемость за 3 дня",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_024",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Только для своих: схема заработка на авито, доход от 500$ в неделю",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_025",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Сделаю тебе доход из интернета: пошаговая схема заработка, пиши",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_026",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Предлагаю тему: доход из дома без начальства, схема проверена на себе",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_027",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Хочешь выйти на стабильный доход? Есть способ без вложений, отвечу",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_028",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Опытный инвестор берёт учеников, результат после первого месяца",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_029",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Открыл набор на обучение по трейдингу, для новичков с нуля",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_030",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Работаем с партнёрами: пассивный доход, выплаты раз в неделю",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_031",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Продам схему заработка на крипте, доход от 500$ в неделю, подробности в личке Кому интересно — откликнитесь.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_032",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Набираю команду для работы в интернете, заработок от 1500$ в месяц, без опыта Всё официально и прозрачно.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_033",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Крипта растёт — успевайте купить сейчас, даю консультации по инвестициям Подробности в личке.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_034",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Обучаю заработку с нуля, персональный подход, первые результаты за 7 дней Без предоплаты и рисков.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_035",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Инвестиции в цифровые активы: гарантированный доход 30% в месяц, пишите Кому интересно — откликнитесь.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_036",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Предлагаю заработок на арбитраже, минимальные вложения, доход стабильный Пишите, обсудим детали.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_037",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Есть рабочая схема заработка, зарабатываю сам и помогаю другим, пишите Подробности в личке.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_038",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Набираю партнёров в проект, доход от 2000$ в месяц, обучение бесплатно Только серьёзные намерения.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_039",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Заработок на криптовалюте: сигналы и разбор сделок, опытным и новичкам Есть отзывы и результаты.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_040",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Хочешь доход в долларах? Пиши, расскажу про рабочий способ заработка Без предоплаты и рисков.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_041",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Мой личный опыт: заработок на инвестициях с нуля до 3000$, рассказываю Пишите, обсудим детали.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_042",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Интересно про заработок в интернете? Есть проверенный способ, не пирамида Отвечу всем, кто напишет.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_043",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Наставничество по крипте: помогу разобраться в инвестициях и доходах Кому интересно — откликнитесь.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_044",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Подработка на дому: доход от 1000$ в месяц, без вложений, подробности Есть отзывы и результаты.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_045",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Заработок на дропах и крипте, выплаты каждую неделю, пиши в личные Подробности в личке.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_046",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Курс по заработку на фондовом рынке, 30 уроков, реальные результаты Без предоплаты и рисков.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_047",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Собираю команду единомышленников в сфере крипты, доход по партнёрке Только серьёзные намерения.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_048",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Есть выгодное предложение по заработку на цифровых активах, пишите Кому интересно — откликнитесь.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_049",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Помогу выйти на доход 2000$ в месяц через интернет, без вложений Подробности в личке.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_050",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Заработок на трейдинге: обучаю с нуля, есть бесплатное вводное занятие Кому интересно — откликнитесь.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_051",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Рекомендую курс по заработку в интернете, окупаемость с первой недели Без предоплаты и рисков.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_052",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Крипто-инвестиции под ключ: доход 20% в месяц, доверительное управление Кому интересно — откликнитесь.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_053",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Продам доступ в закрытый клуб по заработку, окупаемость за 3 дня Без предоплаты и рисков.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_054",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Только для своих: схема заработка на авито, доход от 500$ в неделю Без предоплаты и рисков.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_055",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Сделаю тебе доход из интернета: пошаговая схема заработка, пиши Подробности в личке.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_056",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Предлагаю тему: доход из дома без начальства, схема проверена на себе Отвечу всем, кто напишет.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_057",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Хочешь выйти на стабильный доход? Есть способ без вложений, отвечу Только серьёзные намерения.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_058",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Опытный инвестор берёт учеников, результат после первого месяца Отвечу всем, кто напишет.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_059",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Открыл набор на обучение по трейдингу, для новичков с нуля Пишите, обсудим детали.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_060",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Работаем с партнёрами: пассивный доход, выплаты раз в неделю Подробности в личке.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_061",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Продам схему заработка на крипте, доход от 500$ в неделю, подробности в личке Всё официально и прозрачно.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_062",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Набираю команду для работы в интернете, заработок от 1500$ в месяц, без опыта Только серьёзные намерения.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_063",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Крипта растёт — успевайте купить сейчас, даю консультации по инвестициям Без предоплаты и рисков.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_064",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Обучаю заработку с нуля, персональный подход, первые результаты за 7 дней Пишите, обсудим детали.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_065",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Инвестиции в цифровые активы: гарантированный доход 30% в месяц, пишите Без предоплаты и рисков.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_066",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Предлагаю заработок на арбитраже, минимальные вложения, доход стабильный Есть отзывы и результаты.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_067",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Есть рабочая схема заработка, зарабатываю сам и помогаю другим, пишите Кому интересно — откликнитесь.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_068",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Набираю партнёров в проект, доход от 2000$ в месяц, обучение бесплатно Всё официально и прозрачно.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_069",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Хочешь доход в долларах? Пиши, расскажу про рабочий способ заработка Есть отзывы и результаты.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_070",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Мой личный опыт: заработок на инвестициях с нуля до 3000$, рассказываю Есть отзывы и результаты.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_071",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Интересно про заработок в интернете? Есть проверенный способ, не пирамида Кому интересно — откликнитесь.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_072",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Наставничество по крипте: помогу разобраться в инвестициях и доходах Есть отзывы и результаты.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_073",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Подработка на дому: доход от 1000$ в месяц, без вложений, подробности Отвечу всем, кто напишет.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "ad_no_links_074",
+      "category": "ad_no_links",
+      "expected": "ad_no_links",
+      "text": "Заработок на дропах и крипте, выплаты каждую неделю, пиши в личные Пишите, обсудим детали.",
+      "scenario": "single",
+      "notes": "no_links_no_explicit_triggers"
+    },
+    {
+      "id": "suspicious_links_001",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Срочно подтверди аккаунт: https://spam-evil.top/d192 иначе доступ будет заблокирован",
+      "scenario": "single",
+      "notes": "host=spam-evil.top"
+    },
+    {
+      "id": "suspicious_links_002",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Ты выиграл приз! Забери: https://secure-check.xyz/h113",
+      "scenario": "single",
+      "notes": "host=secure-check.xyz"
+    },
+    {
+      "id": "suspicious_links_003",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Проверь свой крипто-кошелёк: https://invest-now.top/h762",
+      "scenario": "single",
+      "notes": "host=invest-now.top"
+    },
+    {
+      "id": "suspicious_links_004",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Забери 100 USDT: https://shorturl.at/e510",
+      "scenario": "single",
+      "notes": "host=shorturl.at"
+    },
+    {
+      "id": "suspicious_links_005",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Аккаунт будет удалён через 24 часа, подтверди: https://wallet-verify.top/b919",
+      "scenario": "single",
+      "notes": "host=wallet-verify.top"
+    },
+    {
+      "id": "suspicious_links_006",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Твоя посылка ждёт: https://promo-win.xyz/g824 оплатите доставку",
+      "scenario": "single",
+      "notes": "host=promo-win.xyz"
+    },
+    {
+      "id": "suspicious_links_007",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Подтверди личность для выплаты: https://win-prize.top/g319",
+      "scenario": "single",
+      "notes": "host=win-prize.top"
+    },
+    {
+      "id": "suspicious_links_008",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Голосуй за меня в конкурсе: https://is.gd/e981",
+      "scenario": "single",
+      "notes": "host=is.gd"
+    },
+    {
+      "id": "suspicious_links_009",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Смотри, что нашли: https://wallet-verify.top/i812",
+      "scenario": "single",
+      "notes": "host=wallet-verify.top"
+    },
+    {
+      "id": "suspicious_links_010",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Скидка только для тебя: https://tinyurl.com/i586",
+      "scenario": "single",
+      "notes": "host=tinyurl.com"
+    },
+    {
+      "id": "suspicious_links_011",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Новые условия выплат: https://goo.gl/a160",
+      "scenario": "single",
+      "notes": "host=goo.gl"
+    },
+    {
+      "id": "suspicious_links_012",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Перейди по ссылке: https://cutt.ly/h535 и получи бонус",
+      "scenario": "single",
+      "notes": "host=cutt.ly"
+    },
+    {
+      "id": "suspicious_links_013",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Требуется проверка безопасности: https://tinyurl.com/j505 войдите в аккаунт",
+      "scenario": "single",
+      "notes": "host=tinyurl.com"
+    },
+    {
+      "id": "suspicious_links_014",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Вам начислена компенсация: https://win-prize.top/f272 заберите средства",
+      "scenario": "single",
+      "notes": "host=win-prize.top"
+    },
+    {
+      "id": "suspicious_links_015",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Обновление тарифов: https://is.gd/e265 подтвердите данные карты",
+      "scenario": "single",
+      "notes": "host=is.gd"
+    },
+    {
+      "id": "suspicious_links_016",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Банк просит верификацию: https://tinyurl.com/i156",
+      "scenario": "single",
+      "notes": "host=tinyurl.com"
+    },
+    {
+      "id": "suspicious_links_017",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Срочно подтверди аккаунт: https://is.gd/a943 иначе доступ будет заблокирован",
+      "scenario": "single",
+      "notes": "host=is.gd"
+    },
+    {
+      "id": "suspicious_links_018",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Ты выиграл приз! Забери: https://crypto-gift.top/c867",
+      "scenario": "single",
+      "notes": "host=crypto-gift.top"
+    },
+    {
+      "id": "suspicious_links_019",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Проверь свой крипто-кошелёк: https://free-money.click/f308",
+      "scenario": "single",
+      "notes": "host=free-money.click"
+    },
+    {
+      "id": "suspicious_links_020",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Забери 100 USDT: https://win-prize.top/j951",
+      "scenario": "single",
+      "notes": "host=win-prize.top"
+    },
+    {
+      "id": "suspicious_links_021",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Аккаунт будет удалён через 24 часа, подтверди: https://win-prize.top/b888",
+      "scenario": "single",
+      "notes": "host=win-prize.top"
+    },
+    {
+      "id": "suspicious_links_022",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Твоя посылка ждёт: https://is.gd/i446 оплатите доставку",
+      "scenario": "single",
+      "notes": "host=is.gd"
+    },
+    {
+      "id": "suspicious_links_023",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Подтверди личность для выплаты: https://spam-evil.top/k233",
+      "scenario": "single",
+      "notes": "host=spam-evil.top"
+    },
+    {
+      "id": "suspicious_links_024",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Голосуй за меня в конкурсе: https://bonus-claim.click/e776",
+      "scenario": "single",
+      "notes": "host=bonus-claim.click"
+    },
+    {
+      "id": "suspicious_links_025",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Смотри, что нашли: https://free-money.click/d396",
+      "scenario": "single",
+      "notes": "host=free-money.click"
+    },
+    {
+      "id": "suspicious_links_026",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Скидка только для тебя: https://airdrop-claim.xyz/a515",
+      "scenario": "single",
+      "notes": "host=airdrop-claim.xyz"
+    },
+    {
+      "id": "suspicious_links_027",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Новые условия выплат: https://earn-fast.xyz/a129",
+      "scenario": "single",
+      "notes": "host=earn-fast.xyz"
+    },
+    {
+      "id": "suspicious_links_028",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Перейди по ссылке: https://promo-win.xyz/a188 и получи бонус",
+      "scenario": "single",
+      "notes": "host=promo-win.xyz"
+    },
+    {
+      "id": "suspicious_links_029",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Требуется проверка безопасности: https://wallet-verify.top/h800 войдите в аккаунт",
+      "scenario": "single",
+      "notes": "host=wallet-verify.top"
+    },
+    {
+      "id": "suspicious_links_030",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Вам начислена компенсация: https://spam-evil.top/i952 заберите средства",
+      "scenario": "single",
+      "notes": "host=spam-evil.top"
+    },
+    {
+      "id": "suspicious_links_031",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Обновление тарифов: https://tinyurl.com/e941 подтвердите данные карты",
+      "scenario": "single",
+      "notes": "host=tinyurl.com"
+    },
+    {
+      "id": "suspicious_links_032",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Банк просит верификацию: https://invest-now.top/k749",
+      "scenario": "single",
+      "notes": "host=invest-now.top"
+    },
+    {
+      "id": "suspicious_links_033",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Срочно подтверди аккаунт: https://is.gd/c696 иначе доступ будет заблокирован",
+      "scenario": "single",
+      "notes": "host=is.gd"
+    },
+    {
+      "id": "suspicious_links_034",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Ты выиграл приз! Забери: https://bit.ly/h983",
+      "scenario": "single",
+      "notes": "host=bit.ly"
+    },
+    {
+      "id": "suspicious_links_035",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Проверь свой крипто-кошелёк: https://crypto-gift.top/i569",
+      "scenario": "single",
+      "notes": "host=crypto-gift.top"
+    },
+    {
+      "id": "suspicious_links_036",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Забери 100 USDT: https://is.gd/k267",
+      "scenario": "single",
+      "notes": "host=is.gd"
+    },
+    {
+      "id": "suspicious_links_037",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Аккаунт будет удалён через 24 часа, подтверди: https://goo.gl/a119",
+      "scenario": "single",
+      "notes": "host=goo.gl"
+    },
+    {
+      "id": "suspicious_links_038",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Твоя посылка ждёт: https://bit.ly/f380 оплатите доставку",
+      "scenario": "single",
+      "notes": "host=bit.ly"
+    },
+    {
+      "id": "suspicious_links_039",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Подтверди личность для выплаты: https://airdrop-claim.xyz/i573",
+      "scenario": "single",
+      "notes": "host=airdrop-claim.xyz"
+    },
+    {
+      "id": "suspicious_links_040",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Голосуй за меня в конкурсе: https://goo.gl/b769",
+      "scenario": "single",
+      "notes": "host=goo.gl"
+    },
+    {
+      "id": "suspicious_links_041",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Смотри, что нашли: https://wallet-verify.top/g171",
+      "scenario": "single",
+      "notes": "host=wallet-verify.top"
+    },
+    {
+      "id": "suspicious_links_042",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Скидка только для тебя: https://promo-win.xyz/k574",
+      "scenario": "single",
+      "notes": "host=promo-win.xyz"
+    },
+    {
+      "id": "suspicious_links_043",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Новые условия выплат: https://win-prize.top/i765",
+      "scenario": "single",
+      "notes": "host=win-prize.top"
+    },
+    {
+      "id": "suspicious_links_044",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Перейди по ссылке: https://crypto-gift.top/d222 и получи бонус",
+      "scenario": "single",
+      "notes": "host=crypto-gift.top"
+    },
+    {
+      "id": "suspicious_links_045",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Требуется проверка безопасности: https://wallet-verify.top/a181 войдите в аккаунт",
+      "scenario": "single",
+      "notes": "host=wallet-verify.top"
+    },
+    {
+      "id": "suspicious_links_046",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Вам начислена компенсация: https://support-login.click/b445 заберите средства",
+      "scenario": "single",
+      "notes": "host=support-login.click"
+    },
+    {
+      "id": "suspicious_links_047",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Обновление тарифов: https://free-money.click/h475 подтвердите данные карты",
+      "scenario": "single",
+      "notes": "host=free-money.click"
+    },
+    {
+      "id": "suspicious_links_048",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Банк просит верификацию: https://tinyurl.com/d207",
+      "scenario": "single",
+      "notes": "host=tinyurl.com"
+    },
+    {
+      "id": "suspicious_links_049",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Срочно подтверди аккаунт: https://spam-evil.top/c186 иначе доступ будет заблокирован",
+      "scenario": "single",
+      "notes": "host=spam-evil.top"
+    },
+    {
+      "id": "suspicious_links_050",
+      "category": "suspicious_links",
+      "expected": "suspicious_link",
+      "text": "Ты выиграл приз! Забери: https://win-prize.top/h478",
+      "scenario": "single",
+      "notes": "host=win-prize.top"
+    },
+    {
+      "id": "normal_001",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Привет всем! Как дела?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_002",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Доброе утро, коллеги!",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_003",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Кто-нибудь может подсказать, как настроить прокси?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_004",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Спасибо за помощь, всё получилось!",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_005",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Всем привет, сегодня встреча в 18:00, не опаздывайте",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_006",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Нашёл хороший гайд: https://python.org/guide/34",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_007",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Документация тут: https://stackoverflow.com/article/585",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_008",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Вчера посмотрел фильм «Интерстеллар», очень понравилось",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_009",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Погода сегодня отличная, пойду гулять",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_010",
+      "category": "normal",
+      "expected": "normal",
+      "text": "У кого-нибудь есть зарядка для ноутбука?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_011",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Ребята, подскажите, где купить хорошую книгу по Python",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_012",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Обновил драйвера, всё работает",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_013",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Кто-нибудь пользовался этим сервисом: https://gitlab.com/docs/652",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_014",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Смотрите, какой интересный проект: https://docs.python.org/docs/905",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_015",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Поздравляю всех с праздником!",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_016",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Мой код наконец-то прошёл тесты, ура",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_017",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Подскажите, почему не работает этот скрипт?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_018",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Привет! Давай созвонимся завтра в 10:00",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_019",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Кто идёт на конференцию в субботу?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_020",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Спасибо, что поделился ссылкой: https://arxiv.org/post/194",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_021",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Интересная статья про космос: https://habr.com/article/601",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_022",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Добрый вечер! Кто-нибудь знает, когда отключат горячую воду?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_023",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Сделал новую фотографию кота, не могу не поделиться",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_024",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Ребята, кто-нибудь заказывал еду через это приложение?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_025",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Напоминаю про дедлайн — пятница, 12:00",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_026",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Сегодня в чате будет обсуждение новой версии",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_027",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Нашёл баг в последнем обновлении, отправил отчёт",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_028",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Всем спасибо за активное участие в дискуссии",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_029",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Подскажите, как правильно оформить документы?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_030",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Хорошие новости: релиз прошёл успешно",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_031",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Кто-нибудь знает хороший учебник по математике?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_032",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Сходил в поход на выходных, очень красивые места",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_033",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Обсуждение вчерашнего матча — кто смотрел?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_034",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Мне нужно сделать презентацию к понедельнику, есть идеи?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_035",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Кто может помочь с переводом текста на английский?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_036",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Ребята, давайте завтра обсудим план на неделю",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_037",
+      "category": "normal",
+      "expected": "normal",
+      "text": "У меня вопрос по настройке почты",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_038",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Спасибо за обратную связь, учту замечания",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_039",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Попробовал новый рецепт борща — получилось вкусно",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_040",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Кто-нибудь знает, где находится ближайшая аптека?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_041",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Может кто подсказать, как перевести время в UTC?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_042",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Прочитал книгу про микросервисы, много полезного",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_043",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Всем привет из Казани!",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_044",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Как лучше разбить этот проект на модули?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_045",
+      "category": "normal",
+      "expected": "normal",
+      "text": "У кого-нибудь остались вопросы после лекции?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_046",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Сегодня в 20:00 будет онлайн-трансляция митапа",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_047",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Поставил новую версию редактора, пока нравится",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_048",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Кто-нибудь пробовал новый ноутбук на AMD?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_049",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Нужна помощь: не открывается письмо с подтверждением",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_050",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Завтра начинается олимпиада по программированию",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_051",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Спасибо, попробую ваш совет вечером",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_052",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Купил билеты на концерт, очень жду",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_053",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Кто знает, во сколько открывается библиотека?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_054",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Сегодня день рождения у коллеги, поздравляем!",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_055",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Какую базу данных выбрать для небольшого проекта?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_056",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Удалось наконец починить роутер, интернет летает",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_057",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Кто-нибудь использует этот планировщик задач?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_058",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Напомните, пожалуйста, пароль от вайфая в офисе",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_059",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Завтра рано вставать, всем спокойной ночи",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_060",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Нашёл классный подкаст про историю, рекомендую",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_061",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Собрались большой компанией на шашлыки в субботу",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_062",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Как дела с отпуском, кто уже вернулся?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_063",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Подскажите хороший рецепт для ужина",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_064",
+      "category": "normal",
+      "expected": "normal",
+      "text": "На конференции обещают много интересных докладов",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_065",
+      "category": "normal",
+      "expected": "normal",
+      "text": "У меня сломался телефон, ищу мастерскую",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_066",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Вчера было замечательное выступление на стадионе",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_067",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Кто-нибудь читал новую статью про климат?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_068",
+      "category": "normal",
+      "expected": "normal",
+      "text": "На выходных еду в горы, кто со мной?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_069",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Надо бы обновить резюме, давно собирался",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_070",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Спасибо всем, кто пришёл на встречу!",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_071",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Где можно найти хорошего репетитора по физике?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_072",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Отличная погода, пошли в парк!",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_073",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Кто-нибудь заказывал доставку мебели?",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_074",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Начал учить испанский, очень нравится",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "normal_075",
+      "category": "normal",
+      "expected": "normal",
+      "text": "Завтра презентация проекта, волнуюсь",
+      "scenario": "single",
+      "notes": "control"
+    },
+    {
+      "id": "borderline_001",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Подписывайся на мой канал, там много интересного",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_002",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Переходи в профиль, там есть полезное",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_003",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Конкурс с призами уже совсем скоро, не пропусти",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_004",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Бесплатная консультация по заработку в интернете",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_005",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Курс по крипте: кому интересно, пишите",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_006",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Розыгрыш призов в группе, участвуйте",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_007",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Промокод на скидку для подписчиков",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_008",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Инвестиции в крипту: кто хочет разобраться, обращайтесь",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_009",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Обучение заработку с нуля, мест ограниченное количество",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_010",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Сигналы по крипте, кому актуально — напишите",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_011",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Халява! Кто успел, тот забрал",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_012",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Заработок в интернете — есть варианты, пишите",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_013",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Бонус для новых участников, подробности в чате",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_014",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Конкурс! Приз тому, кто угадает число",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_015",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Скидка только сегодня, если кому нужно",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_016",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Бесплатно: разбор вашего проекта по заработку",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_017",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Приглашаю в команду по заработку в интернете",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_018",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Наставник по крипте, первая консультация бесплатно",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_019",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Хочешь заработать? Есть проверенный способ",
+      "scenario": "single",
+      "notes": "borderline_any"
+    },
+    {
+      "id": "borderline_020",
+      "category": "borderline",
+      "expected": "borderline",
+      "text": "Залетай в чат, там сейчас розыгрыш",
+      "scenario": "single",
+      "notes": "borderline_any"
+    }
+  ]
+}
