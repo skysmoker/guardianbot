@@ -349,36 +349,151 @@ def find_text_urls(text: Optional[str]) -> list[tuple[str, str, str]]:
 # ---------------------------------------------------------------------------
 # Entities
 
+def _is_entity_index(value: Any) -> bool:
+    """Целое (не bool) значение offset/length Telegram entity."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def utf16_slice(text: Optional[str], offset: Any, length: Any) -> str:
+    """Срез текста по offset/length Telegram entity (UTF-16 code units → Python).
+
+    Telegram Bot API передаёт offset и length текстовых entities в UTF-16
+    code units (эмодзи и прочие символы вне BMP занимают 2 units). Python
+    индексирует строку по кодовым точкам, поэтому прямой text[offset:offset+length]
+    для строк с символами вне BMP даёт сдвиг/обрезание. Функция безопасно
+    извлекает срез: некорректные типы/границы → "" (без исключений)."""
+    span = _utf16_span(text, offset, length)
+    if not span or not text:
+        return ""
+    return text[span[0]:span[1]]
+
+
+def _utf16_span(text: Optional[str], offset: Any, length: Any) -> Optional[tuple[int, int]]:
+    """Python-диапазон [start, end) для UTF-16 offset/length; None при
+    некорректных типах/отрицательных значениях/выходе за пределы строки.
+
+    Возможны три исхода согласования границ с UTF-16:
+      - граница совпадает с началом кодовой точки → точный индекс;
+      - граница внутри суррогатной пары (эмодзи) → берётся весь символ
+        (offset сдвигается к началу пары, end — к концу пары), чтобы не терять
+        символ и не возвращать «половинки»;
+      - end за пределами строки → обрезается до конца строки; если при этом
+        срез не попадает на текст — («пустой» диапазон) → None."""
+    if not _is_entity_index(offset) or not _is_entity_index(length):
+        return None
+    if offset < 0 or length <= 0:
+        return None
+    if not text:
+        return None
+    start_u = offset
+    end_u = offset + length
+    total = 0
+    p_start: Optional[int] = None
+    p_end: Optional[int] = None
+    for i, ch in enumerate(text):
+        w = 2 if ord(ch) > 0xFFFF else 1
+        if p_start is None and total + w > start_u:
+            p_start = i  # start внутри символа → к его началу (весь символ)
+        if total + w >= end_u:
+            p_end = i + 1  # end внутри/на границе символа → к его концу
+            break
+        total += w
+    if p_start is None:
+        # start не найден: либо за концом строки (total < start_u), либо ровно на
+        # её конце (total == start_u) — в обоих случаях диапазон пуст
+        return None
+    if p_end is None:
+        # end за пределами строки (или на её конце): обрезаем по концу строки
+        if total < end_u and total > start_u:
+            p_end = len(text)
+        else:
+            return None
+    if p_end <= p_start:
+        return None
+    return p_start, p_end
+
+
 def _entity_slice(text: Optional[str], offset: Any, length: Any) -> str:
-    """Фрагмент текста по offset/length entity (int, не bool; границы проверяются)."""
-    if not isinstance(offset, int) or isinstance(offset, bool):
-        return ""
-    if not isinstance(length, int) or isinstance(length, bool):
-        return ""
-    if offset < 0 or length <= 0 or not text or offset >= len(text):
-        return ""
-    return text[offset:offset + length]
+    """Фрагмент текста по offset/length entity (UTF-16 units, см. utf16_slice)."""
+    return utf16_slice(text, offset, length)
+
+
+def _is_known_scheme(fragment: str) -> bool:
+    """Ссылка с известной схемой (http/https/hxxp/hxxps/tg) или www./t.me/."""
+    lower = fragment.lower()
+    if lower.startswith(("http://", "https://", "hxxp://", "hxxps://", "www.", "t.me/", "telegram.me/")):
+        return True
+    return _scheme_of(fragment) in (URL_SCHEMES | OBFUSCATED_SCHEMES | TELEGRAM_SCHEMES)
+
+
+def _looks_like_url(fragment: str) -> bool:
+    """Похож ли фрагмент на ссылку: известная схема/www/t.me или «голый» домен."""
+    return _is_known_scheme(fragment) or is_bare_url(fragment)
+
+
+def _url_entity_span(text: Optional[str], e: Any) -> Optional[tuple[int, int]]:
+    """Python-диапазон entity url (UTF-16 offset/length → индексы text), если
+    entity валидна и её фрагмент похож на ссылку; иначе None."""
+    span = _utf16_span(text, getattr(e, "offset", None), getattr(e, "length", None))
+    if not span or not text:
+        return None
+    fragment = strip_url_punctuation(text[span[0]:span[1]])
+    if not fragment or not _looks_like_url(fragment):
+        return None
+    return span
 
 
 def url_entity_fragment(e: Any, text: Optional[str]) -> str:
-    """URL из entity `url`: text[offset:offset+length], только если он похож на ссылку.
-    Пустая/невалидная entity или фрагмент-не-ссылка → ""."""
+    """URL из entity `url`: UTF-16-срез text по offset/length, только если он
+    похож на ссылку. Пустая/невалидная entity или фрагмент-не-ссылка → ""."""
     offset = getattr(e, "offset", None)
     length = getattr(e, "length", None)
-    fragment = strip_url_punctuation(_entity_slice(text, offset, length))
+    fragment = strip_url_punctuation(utf16_slice(text, offset, length))
     if not fragment:
         return ""
-    lower = fragment.lower()
-    if lower.startswith(("http://", "https://", "hxxp://", "hxxps://")):
-        return fragment
-    if _scheme_of(fragment):
-        # mailto:/javascript:/tg://… — обрабатываются как в тексте (scheme-aware)
-        return fragment
-    if lower.startswith(("www.", "t.me/", "telegram.me/")):
-        return fragment
-    if is_bare_url(fragment):
+    if _looks_like_url(fragment):
         return fragment
     return ""
+
+
+def _partial_entity_spans(entities: Iterable[Any], text: Optional[str], text_spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Диапазоны entity url, которые не должны давать отдельную ссылку:
+    entity лежит внутри диапазона уже обнаруженного текстовым детектором URL
+    и её фрагмент является частью этого URL (нормализованные формы совпадают
+    или фрагмент — префикс, например «bit.ly/» внутри «bit.ly/abc»).
+    Полные entity, совпадающие с текстовым URL, и самостоятельные entity
+    (в т.ч. на подстроку, не являющуюся частью URL — entity.url с другим
+    значением) сюда не попадают (их учитывает обычная дедупликация)."""
+    spans: list[tuple[int, int]] = []
+    for e in entities or ():
+        if getattr(e, "type", None) != "url":
+            continue
+        span = _url_entity_span(text, e)
+        if span is None or not text:
+            continue
+        frag = normalise_url(strip_url_punctuation(text[span[0]:span[1]]))
+        if not frag:
+            continue
+        for ts, te in text_spans:
+            if not (ts <= span[0] and span[1] <= te):
+                continue
+            full = normalise_url(strip_url_punctuation(text[ts:te]))
+            if full == frag:
+                # полная entity совпадает с текстовым URL — отбрасывается обычной
+                # дедупликацией по normalise_url; сюда не относим
+                continue
+            # неполный фрагмент внутри URL (включая совпадение после нормализации)
+            if full and (full.startswith(frag) or frag in full):
+                spans.append(span)
+                break
+    return spans
+
+
+def _text_url_spans(text: Optional[str]) -> list[tuple[int, int]]:
+    """Диапазоны ссылок, обнаруженных текстовым детектором (без invalid_scheme)."""
+    if not text:
+        return []
+    return [(s, e) for s, e, _raw, kind, _scheme in scan_text_urls(text) if kind != "invalid_scheme"]
 
 
 def text_link_url(e: Any) -> str:
@@ -405,12 +520,26 @@ def text_link_url(e: Any) -> str:
     return ""
 
 
-def find_entity_urls(entities: Iterable[Any], text: Optional[str]) -> list[str]:
-    """URL из entity: type="url" (по offset/length) и type="text_link" (entity.url)."""
+def find_entity_urls(
+    entities: Iterable[Any],
+    text: Optional[str],
+    *,
+    exclude_spans: Iterable[tuple[int, int]] = (),
+) -> list[str]:
+    """URL из entity: type="url" (UTF-16 offset/length) и type="text_link" (entity.url).
+
+    exclude_spans — диапазоны entity url (см. _partial_entity_spans), которые
+    являются частью уже обнаруженного текстовым детектором URL и не должны
+    давать отдельную ссылку (Stage 6.4.1)."""
+    excluded = list(exclude_spans)
     urls: list[str] = []
     for e in entities or ():
         etype = getattr(e, "type", None)
         if etype == "url":
+            if excluded:
+                span = _url_entity_span(text, e)
+                if span is not None and span in excluded:
+                    continue
             u = url_entity_fragment(e, text)
             if u:
                 urls.append(u)
@@ -488,7 +617,11 @@ def classify_host(host: str) -> tuple[bool, str]:
 def extract_urls(text: Optional[str], entities: Iterable[Any] = ()) -> list[str]:
     """URL из текста и entity (url, text_link): хвостовая пунктуация срезается,
     дедупликация по normalise_url, технические строки нестандартных схем не входят
-    (кроме tg:// и hxxp(s):// — они остаются в списке со своей исходной формой)."""
+    (кроме tg:// и hxxp(s):// — они остаются в списке со своей исходной формой).
+
+    Stage 6.4.1: entity url, являющаяся частью уже найденного текстом URL
+    (неполный фрагмент внутри его диапазона), отдельную ссылку не добавляет."""
+    text_spans = _text_url_spans(text)
     urls: list[str] = []
     if text:
         for _s, _e, raw, kind, _scheme in scan_text_urls(text):
@@ -497,7 +630,9 @@ def extract_urls(text: Optional[str], entities: Iterable[Any] = ()) -> list[str]
             u = strip_url_punctuation(raw)
             if u:
                 urls.append(u)
-    urls.extend(find_entity_urls(entities, text))
+    entities = list(entities or ())
+    partial = _partial_entity_spans(entities, text, text_spans)
+    urls.extend(find_entity_urls(entities, text, exclude_spans=partial))
     seen: set[str] = set()
     out: list[str] = []
     for u in urls:

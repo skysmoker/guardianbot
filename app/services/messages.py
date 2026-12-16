@@ -16,6 +16,9 @@ from typing import Any, Optional
 from urllib.parse import urlparse
 
 from app.moderation.links import (
+    _partial_entity_spans,
+    _text_url_spans,
+    _url_entity_span,
     decode_obfuscated_url,
     link_host as _links_link_host,
     normalise_url,
@@ -77,6 +80,20 @@ def link_host(url: str) -> Optional[str]:
     return _links_link_host(url)
 
 
+def _dedup_urls(urls: list[str]) -> list[str]:
+    """Дедупликация по normalise_url (Stage 6.4): пунктуация срезается, схема и
+    authority — нижний регистр; первое вхождение сохраняется как есть."""
+    out: list[str] = []
+    seen: set[str] = set()
+    for raw in urls:
+        key = normalise_url(raw)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        out.append(strip_url_punctuation(raw))
+    return out
+
+
 def detect_message_type(message: Any) -> str:
     """Определяет тип сообщения по вложениям (Telegram Message)."""
     if getattr(message, "text", None):
@@ -107,15 +124,26 @@ def extract_features(message: Any) -> MessageFeatures:
     message_type = detect_message_type(message)
     # Ссылки могут быть в text, caption или сущностях url/text_link.
     # Этап 6.4: единые с moderation правила (см. app/moderation/links.py):
-    #   - entity url — фрагмент text[offset:offset+length] (а не просто флаг);
+    #   - entity url — фрагмент text по offset/length (а не просто флаг);
     #   - entity text_link — entity.url, только поддерживаемые схемы/домены;
     #   - хвостовая пунктуация срезается; дедупликация — по normalise_url.
+    # Этап 6.4.1: offset/length entity — в UTF-16 code units (utf16_slice);
+    #   неполный фрагмент entity url внутри уже найденного текстом URL
+    #   (см. _partial_entity_spans) отдельную ссылку не добавляет; entity с URL,
+    #   не входящим в текстовый URL (другой адрес / отдельный домен),
+    #   учитывается как самостоятельная ссылка.
     entities = list(getattr(message, "entities", None) or []) + list(getattr(message, "caption_entities", None) or [])
+    text_spans = _text_url_spans(text)
+    partial_entity_spans = _partial_entity_spans(entities, text, text_spans)
     entity_links: list[str] = []
     entity_url = False
     for e in entities:
         etype = getattr(e, "type", None)
         if etype == "url":
+            if partial_entity_spans:
+                span = _url_entity_span(text, e)
+                if span is not None and span in partial_entity_spans:
+                    continue
             u = url_entity_fragment(e, text)
             if u:
                 entity_url = True
@@ -170,7 +198,6 @@ def extract_features(message: Any) -> MessageFeatures:
             # текста (разные смещения одного и того же display-name не склеиваются)
             mention_names.append(f"tm:{offset}:{length}:{text[offset:offset + length].lower()}")
         has_text_mention = True
-    all_links = text_links + entity_links
     has_links = has_links_from_text or entity_url
     has_mentions = bool(mention_names) or has_text_mention or any(getattr(e, "type", None) == "mention" for e in entities)
     has_forward = bool(
@@ -183,14 +210,7 @@ def extract_features(message: Any) -> MessageFeatures:
     # Дедупликация — по normalise_url; хост — единый link_host. Обфусцированные
     # hxxp(s):// считаются ссылками, но хост берётся из декодированного варианта
     # (исходная строка остаётся обфусцированной).
-    uniq_links: list[str] = []
-    seen_links: set[str] = set()
-    for raw in all_links:
-        key = normalise_url(raw)
-        if not key or key in seen_links:
-            continue
-        seen_links.add(key)
-        uniq_links.append(strip_url_punctuation(raw))
+    uniq_links = _dedup_urls(text_links + entity_links)
     hosts: list[str] = []
     for raw in uniq_links:
         # tg:// — Telegram deep link: канонический хост t.me (как в analyze_links);

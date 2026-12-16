@@ -32,6 +32,7 @@ from app.moderation.links import (
     strip_url_punctuation,
     text_link_url,
     url_entity_fragment,
+    utf16_slice,
 )
 from app.services.messages import URL_RE, extract_features, link_host as messages_link_host
 
@@ -274,16 +275,26 @@ class EntityUrlTest(unittest.TestCase):
         self.assertEqual(f.link_count, 0)
         self.assertEqual(find_entity_urls([ent("url", 0, len(t))], t), [])
 
-    def test_url_entity_counted_in_analysis_twice_if_overlap(self):
-        # entity url на подстроку голого URL в тексте: текст даёт полный URL, entity — срез;
-        # это два разных значения (см. отчёт 6.3, U2): частичная entity.url не гарантирована
-        # Telegram для поля url; на практике url entity совпадает с полным URL.
+    def test_url_entity_partial_overlap_not_counted_twice(self):
+        # Stage 6.4.1: полный URL из текста + entity url с укороченным диапазоном
+        # (фрагмент — часть уже найденного URL) → одна ссылка, не две.
         t = "bit.ly/abc"
         e = [ent("url", 0, len(t))]
         self.assertEqual(extract_urls(t, e), ["bit.ly/abc"])
-        # неполный срез (обрезанный хвост) — отдельное значение, не дедуплицируется с полным
-        e2 = [ent("url", 0, 7)]
-        self.assertEqual(extract_urls(t, e2), ["bit.ly/abc", "bit.ly/"])
+        e2 = [ent("url", 0, 7)]  # «bit.ly/»
+        self.assertEqual(extract_urls(t, e2), ["bit.ly/abc"])
+        f = extract_features(msg(text=t, entities=e2))
+        self.assertTrue(f.has_links)
+        self.assertEqual(f.link_count, 1)
+        self.assertEqual(f.links_hosts, "bit.ly")
+        # со схемой: полный URL в тексте + entity на часть «https://bit.ly/abc»
+        t3 = "Смотри https://bit.ly/abc"
+        e3 = [ent("url", 7, 12)]  # «https://bit.»
+        self.assertEqual(extract_urls(t3, e3), ["https://bit.ly/abc"])
+        f3 = extract_features(msg(text=t3, entities=e3))
+        self.assertEqual(f3.link_count, 1)
+        self.assertEqual(f3.links_hosts, "bit.ly")
+        self.assertEqual(len(susp(t3, e3)), 1)
 
 
 class TextLinkTest(unittest.TestCase):
@@ -592,6 +603,244 @@ class ObfuscatedTest(unittest.TestCase):
         self.assertEqual(f.link_count, 2)
         self.assertEqual(f.links_hosts, "bit.ly")
         self.assertEqual(extract_urls(t), ["https://bit.ly/x", "hxxps://bit.ly/x"])
+
+
+def utf16_off(text: str, sub: str, start: int = 0) -> int:
+    """UTF-16 code unit offset подстроки sub в text (как передаёт Telegram)."""
+    i = text.index(sub, start)
+    return len(text[:i].encode("utf-16-le")) // 2
+
+
+def utf16_len(s: str) -> int:
+    return len(s.encode("utf-16-le")) // 2
+
+
+class Utf16OffsetsTest(unittest.TestCase):
+    """Stage 6.4.1: offset/length Telegram entity url — UTF-16 code units."""
+
+    def test_utf16_slice_basic(self):
+        self.assertEqual(utf16_slice("bit.ly/abc", 0, 10), "bit.ly/abc")
+        self.assertEqual(utf16_slice("Привет bit.ly/abc", 7, 10), "bit.ly/abc")
+        self.assertEqual(utf16_slice("😀 bit.ly/abc", 3, 10), "bit.ly/abc")
+        self.assertEqual(utf16_slice("😀🔥 bit.ly/abc", 5, 10), "bit.ly/abc")
+        self.assertEqual(utf16_slice("Привет 😀😀 смотри bit.ly/abc", 19, 10), "bit.ly/abc")
+        self.assertEqual(utf16_slice("😀", 0, 2), "😀")
+        self.assertEqual(utf16_slice("😀", 0, 1), "😀")  # полная суррогатная пара не режется
+        # комбинированные символы: «e» + U+0301 = 2 code units (как в UTF-16, так и в UTF-32)
+        self.assertEqual(utf16_slice("e\u0301 bit.ly/abc", 3, 10), "bit.ly/abc")
+        self.assertEqual(utf16_slice("e\u0301", 0, 1), "e")
+        self.assertEqual(utf16_slice("e\u0301", 1, 1), "\u0301")
+
+    def test_utf16_slice_bad_values_no_exception(self):
+        t = "😀 bit.ly/abc"
+        for off, ln in [
+            (50, 5), (15, 1), (20, 5), (-1, 5), (0, 0), (0, -3), (True, 5), (0, True),
+            (0, False), (None, 5), ("0", 5), (0, None), (2**40, 1), (2, True),
+        ]:
+            with self.subTest(off=off, length=ln):
+                self.assertEqual(utf16_slice(t, off, ln), "")
+        self.assertEqual(utf16_slice(None, 0, 1), "")
+        self.assertEqual(utf16_slice("", 0, 1), "")
+        # извлечение полного URL после эмодзи (без обрезки)
+        self.assertEqual(utf16_slice(t, 3, 10), "bit.ly/abc")
+        # длинный length за конец строки: без исключения, обрезается по концу строки
+        self.assertEqual(utf16_slice(t, 3, 10**9), "bit.ly/abc")
+        # offset внутри суррогатной пары (offset=1): без исключения; границы
+        # расширяются до целого символа эмодзи (без «половинок» суррогата)
+        self.assertEqual(utf16_slice(t, 1, 1), "😀")
+        self.assertEqual(utf16_slice(t, 1, 2), "😀 ")
+        self.assertEqual(utf16_slice(t, 0, 1), "😀")
+
+    def _check_url(self, text, sub, *, caption=False, expected_host="bit.ly"):
+        off = utf16_off(text, sub)
+        ln = utf16_len(sub)
+        e = [ent("url", off, ln)]
+        urls = extract_urls(text, e)
+        if caption:
+            f = extract_features(msg(caption=text, caption_entities=e, photo=[1]))
+        else:
+            f = extract_features(msg(text=text, entities=e))
+        self.assertEqual(urls, [sub])
+        self.assertEqual(f.has_links, True)
+        self.assertEqual(f.link_count, 1)
+        self.assertEqual(f.links_hosts, expected_host)
+        s = susp(text, e)
+        self.assertEqual([h for h, _ in s], [expected_host] if expected_host in ("bit.ly", "spam.top") else [])
+        return f
+
+    def test_url_after_plain_text(self):
+        self._check_url("Смотри bit.ly/abc", "bit.ly/abc")
+        self._check_url("Look bit.ly/abc", "bit.ly/abc")
+
+    def test_url_after_cyrillic(self):
+        self._check_url("Привет bit.ly/abc", "bit.ly/abc")
+        self._check_url("Пиши: https://bit.ly/abc", "https://bit.ly/abc")
+
+    def test_url_after_one_emoji(self):
+        self._check_url("😀 bit.ly/abc", "bit.ly/abc")
+        self._check_url("😀 https://bit.ly/abc", "https://bit.ly/abc")
+
+    def test_url_after_several_emoji(self):
+        self._check_url("😀🔥🎉 bit.ly/abc", "bit.ly/abc")
+
+    def test_url_after_emoji_and_cyrillic(self):
+        self._check_url("Привет 😀😀 смотри bit.ly/abc", "bit.ly/abc")
+        self._check_url("Привет😀 bit.ly/abc", "bit.ly/abc")
+
+    def test_url_in_caption_with_utf16_offsets(self):
+        self._check_url("Фото 😀 bit.ly/abc", "bit.ly/abc", caption=True)
+        self._check_url("Подпись 🎉🎉 https://bit.ly/abc", "https://bit.ly/abc", caption=True)
+
+    def test_multiple_url_entities_with_emoji(self):
+        t = "😀 bit.ly/abc и 🔥 spam.top/2"
+        e = [ent("url", utf16_off(t, "bit.ly/abc"), utf16_len("bit.ly/abc")),
+             ent("url", utf16_off(t, "spam.top/2"), utf16_len("spam.top/2"))]
+        f = extract_features(msg(text=t, entities=e))
+        self.assertEqual(extract_urls(t, e), ["bit.ly/abc", "spam.top/2"])
+        self.assertTrue(f.has_links)
+        self.assertEqual(f.link_count, 2)
+        self.assertEqual(f.links_hosts, "bit.ly,spam.top")
+        self.assertEqual(sorted(h for h, _ in susp(t, e)), ["bit.ly", "spam.top"])
+
+    def test_url_after_emoji_suspicious_domain_analysis(self):
+        t = "🔥😀💥 spam.top/2"
+        e = [ent("url", utf16_off(t, "spam.top/2"), utf16_len("spam.top/2"))]
+        f = extract_features(msg(text=t, entities=e))
+        self.assertTrue(f.has_links)
+        self.assertEqual(f.link_count, 1)
+        self.assertEqual(f.links_hosts, "spam.top")
+        s = susp(t, e)
+        self.assertEqual(len(s), 1)
+        self.assertEqual(s[0][0], "spam.top")
+        self.assertTrue(s[0][1])
+
+
+class EntityDedupTest(unittest.TestCase):
+    """Stage 6.4.1: неполные entity url и дедупликация; отсутствие ложного
+    links_multi_in_message (link_count == 1)."""
+
+    def test_full_url_and_full_entity(self):
+        t = "Смотри https://bit.ly/abc"
+        e = [ent("url", 7, len("https://bit.ly/abc"))]
+        urls = extract_urls(t, e)
+        f = extract_features(msg(text=t, entities=e))
+        self.assertEqual(urls, ["https://bit.ly/abc"])
+        self.assertTrue(f.has_links)
+        self.assertEqual(f.link_count, 1)
+        self.assertEqual(f.links_hosts, "bit.ly")
+        self.assertEqual(len(susp(t, e)), 1)
+
+    def test_full_url_and_short_entity(self):
+        t = "Смотри https://bit.ly/abc"
+        for ln in (18, 12, 8, 4):
+            with self.subTest(length=ln):
+                e = [ent("url", 7, ln)]
+                urls = extract_urls(t, e)
+                f = extract_features(msg(text=t, entities=e))
+                self.assertEqual(urls, ["https://bit.ly/abc"])
+                self.assertTrue(f.has_links)
+                self.assertEqual(f.link_count, 1)
+                self.assertEqual(f.links_hosts, "bit.ly")
+                self.assertEqual(len(susp(t, e)), 1)
+
+    def test_bare_url_and_entity(self):
+        for t in ["bit.ly/abc", "😀 bit.ly/abc", "🔥🔥 bit.ly/abc"]:
+            with self.subTest(text=t):
+                off = utf16_off(t, "bit.ly/abc")
+                for ln in (10, 7, 3):
+                    e = [ent("url", off, ln)]
+                    urls = extract_urls(t, e)
+                    f = extract_features(msg(text=t, entities=e))
+                    self.assertEqual(urls, ["bit.ly/abc"])
+                    self.assertTrue(f.has_links)
+                    self.assertEqual(f.link_count, 1)
+                    self.assertEqual(f.links_hosts, "bit.ly")
+                    self.assertEqual(len(susp(t, e)), 1)
+
+    def test_bare_url_short_entity_multi_rule_not_triggered(self):
+        # link_count == 1 → правило links_multi_in_message (порог 2) не срабатывает
+        t = "bit.ly/abc"
+        e = [ent("url", 0, 7)]
+        f = extract_features(msg(text=t, entities=e))
+        self.assertEqual(f.link_count, 1)
+        self.assertLess(f.link_count, 2)
+
+    def test_multiple_standalone_urls_and_entities(self):
+        t = "bit.ly/a и ok.com/x и vk.com/g"
+        e = [ent("url", utf16_off(t, "bit.ly/a"), utf16_len("bit.ly/a")),
+             ent("url", utf16_off(t, "ok.com/x"), utf16_len("ok.com/x")),
+             ent("url", utf16_off(t, "vk.com/g"), utf16_len("vk.com/g"))]
+        f = extract_features(msg(text=t, entities=e))
+        self.assertEqual(extract_urls(t, e), ["bit.ly/a", "ok.com/x", "vk.com/g"])
+        self.assertEqual(f.link_count, 3)
+        self.assertEqual(f.links_hosts, "bit.ly,ok.com,vk.com")
+        self.assertEqual([h for h, _ in susp(t, e)], ["bit.ly"])
+
+    def test_two_adjacent_different_urls(self):
+        t = "https://bit.ly/abc https://ok.com/x"
+        e = [ent("url", 0, 18), ent("url", 19, 15)]
+        f = extract_features(msg(text=t, entities=e))
+        self.assertEqual(extract_urls(t, e), ["https://bit.ly/abc", "https://ok.com/x"])
+        self.assertEqual(f.link_count, 2)
+        self.assertEqual(f.links_hosts, "bit.ly,ok.com")
+        self.assertEqual([h for h, _ in susp(t, e)], ["bit.ly"])
+
+    def test_entity_that_is_really_a_separate_url(self):
+        # entity на фрагмент, но entity.url указывает на другой адрес (text_link)
+        t = "смотри тут"
+        e = [ent("text_link", 7, 3, url="https://bit.ly/x"),
+             ent("text_link", 7, 3, url="https://ok.com/y")]
+        f = extract_features(msg(text=t, entities=e))
+        self.assertEqual(extract_urls(t, e), ["https://bit.ly/x", "https://ok.com/y"])
+        self.assertEqual(f.link_count, 2)
+        self.assertEqual(f.links_hosts, "bit.ly,ok.com")
+        # entity url на подстроку, не являющуюся частью текстового URL,
+        # передающая самостоятельный URL (https://example.com/bit.ly/abc + bit.ly/abc)
+        t2 = "https://example.com/bit.ly/abc"
+        e2 = [ent("url", utf16_off(t2, "bit.ly/abc"), 10)]
+        self.assertEqual(extract_urls(t2, e2), ["https://example.com/bit.ly/abc"])
+        # а отдельный URL без схемы вне текстового URL-диапазона учитывается
+        t3 = "ссылка bit.ly/abc"
+        e3 = [ent("url", utf16_off(t3, "bit.ly/abc"), 10)]
+        self.assertEqual(extract_urls(t3, e3), ["bit.ly/abc"])
+        self.assertEqual(extract_features(msg(text=t3, entities=e3)).link_count, 1)
+        # самостоятельная entity на отдельный домен рядом с текстовым URL (не в его диапазоне)
+        t4 = "https://ok.com/x spam.top/2"
+        e4 = [ent("url", utf16_off(t4, "spam.top/2"), 10)]
+        self.assertEqual(extract_urls(t4, e4), ["https://ok.com/x", "spam.top/2"])
+        f4 = extract_features(msg(text=t4, entities=e4))
+        self.assertEqual(f4.link_count, 2)
+        self.assertEqual(f4.links_hosts, "ok.com,spam.top")
+
+    def test_duplicate_entities_of_one_url(self):
+        t = "😀 bit.ly/abc"
+        off = utf16_off(t, "bit.ly/abc")
+        e = [ent("url", off, 10), ent("url", off, 10), ent("url", off, 6)]
+        f = extract_features(msg(text=t, entities=e))
+        self.assertEqual(extract_urls(t, e), ["bit.ly/abc"])
+        self.assertEqual(f.link_count, 1)
+        self.assertEqual(f.links_hosts, "bit.ly")
+        self.assertEqual(len(susp(t, e)), 1)
+
+    def test_entity_only_without_text_url(self):
+        # entity url на самостоятельный URL вне текстовых ссылок — учитывается
+        t = "жми 😀 bit.ly/abc"
+        off = utf16_off(t, "bit.ly/abc")
+        e = [ent("url", off, 10)]
+        f = extract_features(msg(text=t, entities=e))
+        self.assertEqual(extract_urls(t, e), ["bit.ly/abc"])
+        self.assertTrue(f.has_links)
+        self.assertEqual(f.link_count, 1)
+        self.assertEqual(f.links_hosts, "bit.ly")
+
+    def test_partial_entity_does_not_hide_second_real_url(self):
+        t = "😀 https://bit.ly/abc и https://ok.com/x"
+        e = [ent("url", utf16_off(t, "https://bit.ly/abc"), 12),  # неполная на 1-й URL
+             ent("url", utf16_off(t, "https://ok.com/x"), 15)]
+        f = extract_features(msg(text=t, entities=e))
+        self.assertEqual(extract_urls(t, e), ["https://bit.ly/abc", "https://ok.com/x"])
+        self.assertEqual(f.link_count, 2)
+        self.assertEqual(f.links_hosts, "bit.ly,ok.com")
 
 
 if __name__ == "__main__":
