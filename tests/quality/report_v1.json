@@ -9426,5 +9426,9 @@
         "hosts": []
       }
     }
-  ]
+  ],
+  "math_check": {
+    "ok": true,
+    "errors": []
+  }
 }

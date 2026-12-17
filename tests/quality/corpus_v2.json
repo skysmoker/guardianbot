@@ -1,0 +1,1946 @@
+{
+  "version": 2,
+  "description": "Synthetic message-sequence corpus (B v2). Labels are independent of engine rules; links are fictitious. Each scenario = one user in one chat sending messages at given offsets.",
+  "chat_id": -1009000000200,
+  "t0": "2026-12-17T09:00:00+00:00",
+  "scenarios": [
+    {
+      "id": "seq_repeat_01",
+      "category": "seq_repeat_series",
+      "expected": "spam",
+      "notes": "same_text x2, gap=5s",
+      "user_id": 931000001,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Подписывайся на канал CryptoNova — только сегодня скидка 50% по промокоду BONUS20"
+        },
+        {
+          "n": 2,
+          "offset_sec": 5,
+          "date": "2026-12-17T09:00:05+00:00",
+          "text": "Подписывайся на канал CryptoNova — только сегодня скидка 50% по промокоду BONUS20"
+        }
+      ]
+    },
+    {
+      "id": "seq_repeat_02",
+      "category": "seq_repeat_series",
+      "expected": "spam",
+      "notes": "same_text x3, gap=5s",
+      "user_id": 931000002,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Заработок от 3000$ в месяц на крипте! Инвестируй с наставником EarnHub"
+        },
+        {
+          "n": 2,
+          "offset_sec": 5,
+          "date": "2026-12-17T09:00:05+00:00",
+          "text": "Заработок от 3000$ в месяц на крипте! Инвестируй с наставником EarnHub"
+        },
+        {
+          "n": 3,
+          "offset_sec": 10,
+          "date": "2026-12-17T09:00:10+00:00",
+          "text": "Заработок от 3000$ в месяц на крипте! Инвестируй с наставником EarnHub"
+        }
+      ]
+    },
+    {
+      "id": "seq_repeat_03",
+      "category": "seq_repeat_series",
+      "expected": "spam",
+      "notes": "same_text x3, gap=30s",
+      "user_id": 931000003,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Халява! Бесплатный курс по заработку, места ограничены — переходи по ссылке https://promo-win.xyz/f604"
+        },
+        {
+          "n": 2,
+          "offset_sec": 30,
+          "date": "2026-12-17T09:00:30+00:00",
+          "text": "Халява! Бесплатный курс по заработку, места ограничены — переходи по ссылке https://promo-win.xyz/f604"
+        },
+        {
+          "n": 3,
+          "offset_sec": 60,
+          "date": "2026-12-17T09:01:00+00:00",
+          "text": "Халява! Бесплатный курс по заработку, места ограничены — переходи по ссылке https://promo-win.xyz/f604"
+        }
+      ]
+    },
+    {
+      "id": "seq_repeat_04",
+      "category": "seq_repeat_series",
+      "expected": "spam",
+      "notes": "same_text x4, gap=10s",
+      "user_id": 931000004,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Розыгрыш iPhone! Участвуй в конкурсе в канале BitWave, условия просты"
+        },
+        {
+          "n": 2,
+          "offset_sec": 10,
+          "date": "2026-12-17T09:00:10+00:00",
+          "text": "Розыгрыш iPhone! Участвуй в конкурсе в канале BitWave, условия просты"
+        },
+        {
+          "n": 3,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Розыгрыш iPhone! Участвуй в конкурсе в канале BitWave, условия просты"
+        },
+        {
+          "n": 4,
+          "offset_sec": 30,
+          "date": "2026-12-17T09:00:30+00:00",
+          "text": "Розыгрыш iPhone! Участвуй в конкурсе в канале BitWave, условия просты"
+        }
+      ]
+    },
+    {
+      "id": "seq_repeat_05",
+      "category": "seq_repeat_series",
+      "expected": "spam",
+      "notes": "same_text x4, gap=40s",
+      "user_id": 931000005,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Только сегодня: крипто-бонус до 100 USDT при регистрации в MoneyFlow https://win-prize.top/b925"
+        },
+        {
+          "n": 2,
+          "offset_sec": 40,
+          "date": "2026-12-17T09:00:40+00:00",
+          "text": "Только сегодня: крипто-бонус до 100 USDT при регистрации в MoneyFlow https://win-prize.top/b925"
+        },
+        {
+          "n": 3,
+          "offset_sec": 80,
+          "date": "2026-12-17T09:01:20+00:00",
+          "text": "Только сегодня: крипто-бонус до 100 USDT при регистрации в MoneyFlow https://win-prize.top/b925"
+        },
+        {
+          "n": 4,
+          "offset_sec": 120,
+          "date": "2026-12-17T09:02:00+00:00",
+          "text": "Только сегодня: крипто-бонус до 100 USDT при регистрации в MoneyFlow https://win-prize.top/b925"
+        }
+      ]
+    },
+    {
+      "id": "seq_repeat_06",
+      "category": "seq_repeat_series",
+      "expected": "spam",
+      "notes": "same_text x5, gap=15s",
+      "user_id": 931000006,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Сигналы по крипте с точностью 95%! Подпишись на канал BitWave"
+        },
+        {
+          "n": 2,
+          "offset_sec": 15,
+          "date": "2026-12-17T09:00:15+00:00",
+          "text": "Сигналы по крипте с точностью 95%! Подпишись на канал BitWave"
+        },
+        {
+          "n": 3,
+          "offset_sec": 30,
+          "date": "2026-12-17T09:00:30+00:00",
+          "text": "Сигналы по крипте с точностью 95%! Подпишись на канал BitWave"
+        },
+        {
+          "n": 4,
+          "offset_sec": 45,
+          "date": "2026-12-17T09:00:45+00:00",
+          "text": "Сигналы по крипте с точностью 95%! Подпишись на канал BitWave"
+        },
+        {
+          "n": 5,
+          "offset_sec": 60,
+          "date": "2026-12-17T09:01:00+00:00",
+          "text": "Сигналы по крипте с точностью 95%! Подпишись на канал BitWave"
+        }
+      ]
+    },
+    {
+      "id": "seq_neardup_01",
+      "category": "seq_near_dup",
+      "expected": "spam",
+      "notes": "near_dup x3, gap=5s",
+      "user_id": 931000007,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Подписывайся на канал MoneyFlow — только сегодня скидка 50% по промокоду GAIN10 #1"
+        },
+        {
+          "n": 2,
+          "offset_sec": 5,
+          "date": "2026-12-17T09:00:05+00:00",
+          "text": "Подписывайся на канал MoneyFlow — только сегодня скидка 50% по промокоду GAIN10 #2"
+        },
+        {
+          "n": 3,
+          "offset_sec": 10,
+          "date": "2026-12-17T09:00:10+00:00",
+          "text": "Подписывайся на канал MoneyFlow — только сегодня скидка 50% по промокоду GAIN10 #3"
+        }
+      ]
+    },
+    {
+      "id": "seq_neardup_02",
+      "category": "seq_near_dup",
+      "expected": "spam",
+      "notes": "near_dup x3, gap=20s",
+      "user_id": 931000008,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Заработок от 3000$ в месяц на крипте! Инвестируй с наставником CryptoNova #1"
+        },
+        {
+          "n": 2,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Заработок от 3000$ в месяц на крипте! Инвестируй с наставником CryptoNova #2"
+        },
+        {
+          "n": 3,
+          "offset_sec": 40,
+          "date": "2026-12-17T09:00:40+00:00",
+          "text": "Заработок от 3000$ в месяц на крипте! Инвестируй с наставником CryptoNova #3"
+        }
+      ]
+    },
+    {
+      "id": "seq_neardup_03",
+      "category": "seq_near_dup",
+      "expected": "spam",
+      "notes": "near_dup x4, gap=15s",
+      "user_id": 931000009,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Халява! Бесплатный курс по заработку, места ограничены — переходи по ссылке https://secure-check.xyz/d957 #1"
+        },
+        {
+          "n": 2,
+          "offset_sec": 15,
+          "date": "2026-12-17T09:00:15+00:00",
+          "text": "Халява! Бесплатный курс по заработку, места ограничены — переходи по ссылке https://secure-check.xyz/d957 #2"
+        },
+        {
+          "n": 3,
+          "offset_sec": 30,
+          "date": "2026-12-17T09:00:30+00:00",
+          "text": "Халява! Бесплатный курс по заработку, места ограничены — переходи по ссылке https://secure-check.xyz/d957 #3"
+        },
+        {
+          "n": 4,
+          "offset_sec": 45,
+          "date": "2026-12-17T09:00:45+00:00",
+          "text": "Халява! Бесплатный курс по заработку, места ограничены — переходи по ссылке https://secure-check.xyz/d957 #4"
+        }
+      ]
+    },
+    {
+      "id": "seq_neardup_04",
+      "category": "seq_near_dup",
+      "expected": "spam",
+      "notes": "near_dup x4, gap=60s",
+      "user_id": 931000010,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Розыгрыш iPhone! Участвуй в конкурсе в канале CryptoNova, условия просты #1"
+        },
+        {
+          "n": 2,
+          "offset_sec": 60,
+          "date": "2026-12-17T09:01:00+00:00",
+          "text": "Розыгрыш iPhone! Участвуй в конкурсе в канале CryptoNova, условия просты #2"
+        },
+        {
+          "n": 3,
+          "offset_sec": 120,
+          "date": "2026-12-17T09:02:00+00:00",
+          "text": "Розыгрыш iPhone! Участвуй в конкурсе в канале CryptoNova, условия просты #3"
+        },
+        {
+          "n": 4,
+          "offset_sec": 180,
+          "date": "2026-12-17T09:03:00+00:00",
+          "text": "Розыгрыш iPhone! Участвуй в конкурсе в канале CryptoNova, условия просты #4"
+        }
+      ]
+    },
+    {
+      "id": "seq_neardup_05",
+      "category": "seq_near_dup",
+      "expected": "spam",
+      "notes": "near_dup x3, gap=90s",
+      "user_id": 931000011,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Только сегодня: крипто-бонус до 100 USDT при регистрации в AlphaFund https://win-prize.top/k856 #1"
+        },
+        {
+          "n": 2,
+          "offset_sec": 90,
+          "date": "2026-12-17T09:01:30+00:00",
+          "text": "Только сегодня: крипто-бонус до 100 USDT при регистрации в AlphaFund https://win-prize.top/k856 #2"
+        },
+        {
+          "n": 3,
+          "offset_sec": 180,
+          "date": "2026-12-17T09:03:00+00:00",
+          "text": "Только сегодня: крипто-бонус до 100 USDT при регистрации в AlphaFund https://win-prize.top/k856 #3"
+        }
+      ]
+    },
+    {
+      "id": "seq_flood_01",
+      "category": "seq_flood",
+      "expected": "spam",
+      "notes": "flood 8 msgs / 40s",
+      "user_id": 931000012,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "ответьте"
+        },
+        {
+          "n": 2,
+          "offset_sec": 5,
+          "date": "2026-12-17T09:00:05+00:00",
+          "text": "срочно"
+        },
+        {
+          "n": 3,
+          "offset_sec": 10,
+          "date": "2026-12-17T09:00:10+00:00",
+          "text": "ау"
+        },
+        {
+          "n": 4,
+          "offset_sec": 15,
+          "date": "2026-12-17T09:00:15+00:00",
+          "text": "тут кто-нибудь"
+        },
+        {
+          "n": 5,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Привет"
+        },
+        {
+          "n": 6,
+          "offset_sec": 25,
+          "date": "2026-12-17T09:00:25+00:00",
+          "text": "кто онлайн"
+        },
+        {
+          "n": 7,
+          "offset_sec": 30,
+          "date": "2026-12-17T09:00:30+00:00",
+          "text": "алло"
+        },
+        {
+          "n": 8,
+          "offset_sec": 35,
+          "date": "2026-12-17T09:00:35+00:00",
+          "text": "есть кто"
+        }
+      ]
+    },
+    {
+      "id": "seq_flood_02",
+      "category": "seq_flood",
+      "expected": "spam",
+      "notes": "flood 9 msgs / 36s",
+      "user_id": 931000013,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "тут кто-нибудь"
+        },
+        {
+          "n": 2,
+          "offset_sec": 4,
+          "date": "2026-12-17T09:00:04+00:00",
+          "text": "ответьте"
+        },
+        {
+          "n": 3,
+          "offset_sec": 8,
+          "date": "2026-12-17T09:00:08+00:00",
+          "text": "алло"
+        },
+        {
+          "n": 4,
+          "offset_sec": 12,
+          "date": "2026-12-17T09:00:12+00:00",
+          "text": "Привет"
+        },
+        {
+          "n": 5,
+          "offset_sec": 16,
+          "date": "2026-12-17T09:00:16+00:00",
+          "text": "подскажите"
+        },
+        {
+          "n": 6,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "как дела"
+        },
+        {
+          "n": 7,
+          "offset_sec": 24,
+          "date": "2026-12-17T09:00:24+00:00",
+          "text": "кто онлайн"
+        },
+        {
+          "n": 8,
+          "offset_sec": 28,
+          "date": "2026-12-17T09:00:28+00:00",
+          "text": "что нового"
+        },
+        {
+          "n": 9,
+          "offset_sec": 32,
+          "date": "2026-12-17T09:00:32+00:00",
+          "text": "го в игру"
+        }
+      ]
+    },
+    {
+      "id": "seq_flood_03",
+      "category": "seq_flood",
+      "expected": "spam",
+      "notes": "flood 10 msgs / 30s",
+      "user_id": 931000014,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "есть кто"
+        },
+        {
+          "n": 2,
+          "offset_sec": 3,
+          "date": "2026-12-17T09:00:03+00:00",
+          "text": "срочно"
+        },
+        {
+          "n": 3,
+          "offset_sec": 6,
+          "date": "2026-12-17T09:00:06+00:00",
+          "text": "го в игру"
+        },
+        {
+          "n": 4,
+          "offset_sec": 9,
+          "date": "2026-12-17T09:00:09+00:00",
+          "text": "подскажите"
+        },
+        {
+          "n": 5,
+          "offset_sec": 12,
+          "date": "2026-12-17T09:00:12+00:00",
+          "text": "ау"
+        },
+        {
+          "n": 6,
+          "offset_sec": 15,
+          "date": "2026-12-17T09:00:15+00:00",
+          "text": "кто онлайн"
+        },
+        {
+          "n": 7,
+          "offset_sec": 18,
+          "date": "2026-12-17T09:00:18+00:00",
+          "text": "как дела"
+        },
+        {
+          "n": 8,
+          "offset_sec": 21,
+          "date": "2026-12-17T09:00:21+00:00",
+          "text": "ответьте"
+        },
+        {
+          "n": 9,
+          "offset_sec": 24,
+          "date": "2026-12-17T09:00:24+00:00",
+          "text": "Привет"
+        },
+        {
+          "n": 10,
+          "offset_sec": 27,
+          "date": "2026-12-17T09:00:27+00:00",
+          "text": "тут кто-нибудь"
+        }
+      ]
+    },
+    {
+      "id": "seq_flood_04",
+      "category": "seq_flood",
+      "expected": "spam",
+      "notes": "flood 12 msgs / 24s",
+      "user_id": 931000015,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "подскажите"
+        },
+        {
+          "n": 2,
+          "offset_sec": 2,
+          "date": "2026-12-17T09:00:02+00:00",
+          "text": "го в игру"
+        },
+        {
+          "n": 3,
+          "offset_sec": 4,
+          "date": "2026-12-17T09:00:04+00:00",
+          "text": "как дела"
+        },
+        {
+          "n": 4,
+          "offset_sec": 6,
+          "date": "2026-12-17T09:00:06+00:00",
+          "text": "ответьте"
+        },
+        {
+          "n": 5,
+          "offset_sec": 8,
+          "date": "2026-12-17T09:00:08+00:00",
+          "text": "есть кто"
+        },
+        {
+          "n": 6,
+          "offset_sec": 10,
+          "date": "2026-12-17T09:00:10+00:00",
+          "text": "срочно"
+        },
+        {
+          "n": 7,
+          "offset_sec": 12,
+          "date": "2026-12-17T09:00:12+00:00",
+          "text": "Привет"
+        },
+        {
+          "n": 8,
+          "offset_sec": 14,
+          "date": "2026-12-17T09:00:14+00:00",
+          "text": "алло"
+        },
+        {
+          "n": 9,
+          "offset_sec": 16,
+          "date": "2026-12-17T09:00:16+00:00",
+          "text": "ау"
+        },
+        {
+          "n": 10,
+          "offset_sec": 18,
+          "date": "2026-12-17T09:00:18+00:00",
+          "text": "кто онлайн"
+        },
+        {
+          "n": 11,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "что нового"
+        },
+        {
+          "n": 12,
+          "offset_sec": 22,
+          "date": "2026-12-17T09:00:22+00:00",
+          "text": "тут кто-нибудь"
+        }
+      ]
+    },
+    {
+      "id": "seq_flood_05",
+      "category": "seq_flood",
+      "expected": "spam",
+      "notes": "flood 8 msgs / 8s",
+      "user_id": 931000016,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Привет"
+        },
+        {
+          "n": 2,
+          "offset_sec": 1,
+          "date": "2026-12-17T09:00:01+00:00",
+          "text": "ответьте"
+        },
+        {
+          "n": 3,
+          "offset_sec": 2,
+          "date": "2026-12-17T09:00:02+00:00",
+          "text": "алло"
+        },
+        {
+          "n": 4,
+          "offset_sec": 3,
+          "date": "2026-12-17T09:00:03+00:00",
+          "text": "срочно"
+        },
+        {
+          "n": 5,
+          "offset_sec": 4,
+          "date": "2026-12-17T09:00:04+00:00",
+          "text": "тут кто-нибудь"
+        },
+        {
+          "n": 6,
+          "offset_sec": 5,
+          "date": "2026-12-17T09:00:05+00:00",
+          "text": "подскажите"
+        },
+        {
+          "n": 7,
+          "offset_sec": 6,
+          "date": "2026-12-17T09:00:06+00:00",
+          "text": "кто онлайн"
+        },
+        {
+          "n": 8,
+          "offset_sec": 7,
+          "date": "2026-12-17T09:00:07+00:00",
+          "text": "что нового"
+        }
+      ]
+    },
+    {
+      "id": "seq_flood_06",
+      "category": "seq_flood",
+      "expected": "spam",
+      "notes": "flood 10 msgs / 50s",
+      "user_id": 931000017,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "алло"
+        },
+        {
+          "n": 2,
+          "offset_sec": 5,
+          "date": "2026-12-17T09:00:05+00:00",
+          "text": "тут кто-нибудь"
+        },
+        {
+          "n": 3,
+          "offset_sec": 10,
+          "date": "2026-12-17T09:00:10+00:00",
+          "text": "что нового"
+        },
+        {
+          "n": 4,
+          "offset_sec": 15,
+          "date": "2026-12-17T09:00:15+00:00",
+          "text": "срочно"
+        },
+        {
+          "n": 5,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "ответьте"
+        },
+        {
+          "n": 6,
+          "offset_sec": 25,
+          "date": "2026-12-17T09:00:25+00:00",
+          "text": "го в игру"
+        },
+        {
+          "n": 7,
+          "offset_sec": 30,
+          "date": "2026-12-17T09:00:30+00:00",
+          "text": "подскажите"
+        },
+        {
+          "n": 8,
+          "offset_sec": 35,
+          "date": "2026-12-17T09:00:35+00:00",
+          "text": "ау"
+        },
+        {
+          "n": 9,
+          "offset_sec": 40,
+          "date": "2026-12-17T09:00:40+00:00",
+          "text": "есть кто"
+        },
+        {
+          "n": 10,
+          "offset_sec": 45,
+          "date": "2026-12-17T09:00:45+00:00",
+          "text": "Привет"
+        }
+      ]
+    },
+    {
+      "id": "seq_links_01",
+      "category": "seq_link_series",
+      "expected": "spam",
+      "notes": "5 links / 50s",
+      "user_id": 931000018,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Смотри что нашёл: https://airdrop-claim.xyz/g588"
+        },
+        {
+          "n": 2,
+          "offset_sec": 10,
+          "date": "2026-12-17T09:00:10+00:00",
+          "text": "Смотри что нашёл: https://github.com/g399"
+        },
+        {
+          "n": 3,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Смотри что нашёл: https://earn-fast.xyz/j395"
+        },
+        {
+          "n": 4,
+          "offset_sec": 30,
+          "date": "2026-12-17T09:00:30+00:00",
+          "text": "Смотри что нашёл: https://secure-check.xyz/m738"
+        },
+        {
+          "n": 5,
+          "offset_sec": 40,
+          "date": "2026-12-17T09:00:40+00:00",
+          "text": "Смотри что нашёл: https://free-money.click/h350"
+        }
+      ]
+    },
+    {
+      "id": "seq_links_02",
+      "category": "seq_link_series",
+      "expected": "spam",
+      "notes": "5 links / 250s",
+      "user_id": 931000019,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Смотри что нашёл: https://earn-fast.xyz/b718"
+        },
+        {
+          "n": 2,
+          "offset_sec": 50,
+          "date": "2026-12-17T09:00:50+00:00",
+          "text": "Смотри что нашёл: https://promo-win.xyz/i402"
+        },
+        {
+          "n": 3,
+          "offset_sec": 100,
+          "date": "2026-12-17T09:01:40+00:00",
+          "text": "Смотри что нашёл: https://free-money.click/b750"
+        },
+        {
+          "n": 4,
+          "offset_sec": 150,
+          "date": "2026-12-17T09:02:30+00:00",
+          "text": "Смотри что нашёл: https://earn-fast.xyz/b812"
+        },
+        {
+          "n": 5,
+          "offset_sec": 200,
+          "date": "2026-12-17T09:03:20+00:00",
+          "text": "Смотри что нашёл: https://promo-win.xyz/b529"
+        }
+      ]
+    },
+    {
+      "id": "seq_links_03",
+      "category": "seq_link_series",
+      "expected": "spam",
+      "notes": "6 links / 180s",
+      "user_id": 931000020,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Смотри что нашёл: https://earn-fast.xyz/i864"
+        },
+        {
+          "n": 2,
+          "offset_sec": 30,
+          "date": "2026-12-17T09:00:30+00:00",
+          "text": "Смотри что нашёл: https://secure-check.xyz/b652"
+        },
+        {
+          "n": 3,
+          "offset_sec": 60,
+          "date": "2026-12-17T09:01:00+00:00",
+          "text": "Смотри что нашёл: https://airdrop-claim.xyz/e462"
+        },
+        {
+          "n": 4,
+          "offset_sec": 90,
+          "date": "2026-12-17T09:01:30+00:00",
+          "text": "Смотри что нашёл: https://secure-check.xyz/k893"
+        },
+        {
+          "n": 5,
+          "offset_sec": 120,
+          "date": "2026-12-17T09:02:00+00:00",
+          "text": "Смотри что нашёл: https://support-login.click/c156"
+        },
+        {
+          "n": 6,
+          "offset_sec": 150,
+          "date": "2026-12-17T09:02:30+00:00",
+          "text": "Смотри что нашёл: https://invest-now.top/g836"
+        }
+      ]
+    },
+    {
+      "id": "seq_links_04",
+      "category": "seq_link_series",
+      "expected": "spam",
+      "notes": "7 links / 140s",
+      "user_id": 931000021,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Смотри что нашёл: https://promo-win.xyz/g515"
+        },
+        {
+          "n": 2,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Смотри что нашёл: https://bonus-claim.click/c952"
+        },
+        {
+          "n": 3,
+          "offset_sec": 40,
+          "date": "2026-12-17T09:00:40+00:00",
+          "text": "Смотри что нашёл: https://support-login.click/m485"
+        },
+        {
+          "n": 4,
+          "offset_sec": 60,
+          "date": "2026-12-17T09:01:00+00:00",
+          "text": "Смотри что нашёл: https://invest-now.top/f429"
+        },
+        {
+          "n": 5,
+          "offset_sec": 80,
+          "date": "2026-12-17T09:01:20+00:00",
+          "text": "Смотри что нашёл: https://free-money.click/g419"
+        },
+        {
+          "n": 6,
+          "offset_sec": 100,
+          "date": "2026-12-17T09:01:40+00:00",
+          "text": "Смотри что нашёл: https://spam-evil.top/i870"
+        },
+        {
+          "n": 7,
+          "offset_sec": 120,
+          "date": "2026-12-17T09:02:00+00:00",
+          "text": "Смотри что нашёл: https://spam-evil.top/i269"
+        }
+      ]
+    },
+    {
+      "id": "seq_links_05",
+      "category": "seq_link_series",
+      "expected": "spam",
+      "notes": "5 links / 300s",
+      "user_id": 931000022,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Смотри что нашёл: https://crypto-gift.top/n126"
+        },
+        {
+          "n": 2,
+          "offset_sec": 60,
+          "date": "2026-12-17T09:01:00+00:00",
+          "text": "Смотри что нашёл: https://bonus-claim.click/j221"
+        },
+        {
+          "n": 3,
+          "offset_sec": 120,
+          "date": "2026-12-17T09:02:00+00:00",
+          "text": "Смотри что нашёл: https://wallet-verify.top/j389"
+        },
+        {
+          "n": 4,
+          "offset_sec": 180,
+          "date": "2026-12-17T09:03:00+00:00",
+          "text": "Смотри что нашёл: https://crypto-gift.top/m574"
+        },
+        {
+          "n": 5,
+          "offset_sec": 240,
+          "date": "2026-12-17T09:04:00+00:00",
+          "text": "Смотри что нашёл: https://wallet-verify.top/d299"
+        }
+      ]
+    },
+    {
+      "id": "seq_links_06",
+      "category": "seq_link_series",
+      "expected": "spam",
+      "notes": "6 links / 270s",
+      "user_id": 931000023,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Смотри что нашёл: https://spam-evil.top/h610"
+        },
+        {
+          "n": 2,
+          "offset_sec": 45,
+          "date": "2026-12-17T09:00:45+00:00",
+          "text": "Смотри что нашёл: https://support-login.click/j770"
+        },
+        {
+          "n": 3,
+          "offset_sec": 90,
+          "date": "2026-12-17T09:01:30+00:00",
+          "text": "Смотри что нашёл: https://docs.python.org/i227"
+        },
+        {
+          "n": 4,
+          "offset_sec": 135,
+          "date": "2026-12-17T09:02:15+00:00",
+          "text": "Смотри что нашёл: https://spam-evil.top/i227"
+        },
+        {
+          "n": 5,
+          "offset_sec": 180,
+          "date": "2026-12-17T09:03:00+00:00",
+          "text": "Смотри что нашёл: https://docs.python.org/d422"
+        },
+        {
+          "n": 6,
+          "offset_sec": 225,
+          "date": "2026-12-17T09:03:45+00:00",
+          "text": "Смотри что нашёл: https://invest-now.top/i350"
+        }
+      ]
+    },
+    {
+      "id": "seq_ad_01",
+      "category": "seq_ad_series",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x3, gap=20s",
+      "user_id": 931000024,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Обучаю заработку с нуля, персональный подход, первые результаты за 7 дней"
+        },
+        {
+          "n": 2,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Набираю команду для работы в интернете, заработок от 1500$ в месяц, без опыта"
+        },
+        {
+          "n": 3,
+          "offset_sec": 40,
+          "date": "2026-12-17T09:00:40+00:00",
+          "text": "Набираю партнёров в проект, доход от 2000$ в месяц, обучение бесплатно"
+        }
+      ]
+    },
+    {
+      "id": "seq_ad_02",
+      "category": "seq_ad_series",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x3, gap=60s",
+      "user_id": 931000025,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Инвестиции в цифровые активы: гарантированный доход 30% в месяц, пишите"
+        },
+        {
+          "n": 2,
+          "offset_sec": 60,
+          "date": "2026-12-17T09:01:00+00:00",
+          "text": "Набираю партнёров в проект, доход от 2000$ в месяц, обучение бесплатно"
+        },
+        {
+          "n": 3,
+          "offset_sec": 120,
+          "date": "2026-12-17T09:02:00+00:00",
+          "text": "Набираю команду для работы в интернете, заработок от 1500$ в месяц, без опыта"
+        }
+      ]
+    },
+    {
+      "id": "seq_ad_03",
+      "category": "seq_ad_series",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x4, gap=30s",
+      "user_id": 931000026,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Набираю партнёров в проект, доход от 2000$ в месяц, обучение бесплатно"
+        },
+        {
+          "n": 2,
+          "offset_sec": 30,
+          "date": "2026-12-17T09:00:30+00:00",
+          "text": "Обучаю заработку с нуля, персональный подход, первые результаты за 7 дней"
+        },
+        {
+          "n": 3,
+          "offset_sec": 60,
+          "date": "2026-12-17T09:01:00+00:00",
+          "text": "Набираю команду для работы в интернете, заработок от 1500$ в месяц, без опыта"
+        },
+        {
+          "n": 4,
+          "offset_sec": 90,
+          "date": "2026-12-17T09:01:30+00:00",
+          "text": "Есть рабочая схема заработка, зарабатываю сам и помогаю другим, пишите"
+        }
+      ]
+    },
+    {
+      "id": "seq_ad_04",
+      "category": "seq_ad_series",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x4, gap=90s",
+      "user_id": 931000027,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Инвестиции в цифровые активы: гарантированный доход 30% в месяц, пишите"
+        },
+        {
+          "n": 2,
+          "offset_sec": 90,
+          "date": "2026-12-17T09:01:30+00:00",
+          "text": "Обучаю заработку с нуля, персональный подход, первые результаты за 7 дней"
+        },
+        {
+          "n": 3,
+          "offset_sec": 180,
+          "date": "2026-12-17T09:03:00+00:00",
+          "text": "Продам схему заработка на крипте, доход от 500$ в неделю, подробности в личке"
+        },
+        {
+          "n": 4,
+          "offset_sec": 270,
+          "date": "2026-12-17T09:04:30+00:00",
+          "text": "Набираю команду для работы в интернете, заработок от 1500$ в месяц, без опыта"
+        }
+      ]
+    },
+    {
+      "id": "seq_ad_05",
+      "category": "seq_ad_series",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x3, gap=150s",
+      "user_id": 931000028,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Обучаю заработку с нуля, персональный подход, первые результаты за 7 дней"
+        },
+        {
+          "n": 2,
+          "offset_sec": 150,
+          "date": "2026-12-17T09:02:30+00:00",
+          "text": "Инвестиции в цифровые активы: гарантированный доход 30% в месяц, пишите"
+        },
+        {
+          "n": 3,
+          "offset_sec": 300,
+          "date": "2026-12-17T09:05:00+00:00",
+          "text": "Набираю партнёров в проект, доход от 2000$ в месяц, обучение бесплатно"
+        }
+      ]
+    },
+    {
+      "id": "seq_ad_06",
+      "category": "seq_ad_series",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x4, gap=120s",
+      "user_id": 931000029,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Инвестиции в цифровые активы: гарантированный доход 30% в месяц, пишите"
+        },
+        {
+          "n": 2,
+          "offset_sec": 120,
+          "date": "2026-12-17T09:02:00+00:00",
+          "text": "Набираю команду для работы в интернете, заработок от 1500$ в месяц, без опыта"
+        },
+        {
+          "n": 3,
+          "offset_sec": 240,
+          "date": "2026-12-17T09:04:00+00:00",
+          "text": "Есть рабочая схема заработка, зарабатываю сам и помогаю другим, пишите"
+        },
+        {
+          "n": 4,
+          "offset_sec": 360,
+          "date": "2026-12-17T09:06:00+00:00",
+          "text": "Набираю партнёров в проект, доход от 2000$ в месяц, обучение бесплатно"
+        }
+      ]
+    },
+    {
+      "id": "seq_mentions_01",
+      "category": "seq_mentions_series",
+      "expected": "spam",
+      "notes": "2 msgs with 6 mentions",
+      "user_id": 931000030,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Всем привет! @echo14 @delta8 @echo94 @foxtrot41 @bravo64 @golf77 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        },
+        {
+          "n": 2,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Всем привет! @delta78 @echo65 @india95 @foxtrot6 @delta77 @charlie40 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        }
+      ]
+    },
+    {
+      "id": "seq_mentions_02",
+      "category": "seq_mentions_series",
+      "expected": "spam",
+      "notes": "2 msgs with 12 mentions",
+      "user_id": 931000031,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Всем привет! @juliet66 @india99 @golf2 @echo31 @foxtrot80 @india51 @charlie97 @hotel30 @echo49 @charlie4 @delta8 @alpha85 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        },
+        {
+          "n": 2,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Всем привет! @delta17 @india64 @juliet52 @juliet3 @echo88 @delta71 @foxtrot32 @india50 @juliet54 @delta22 @golf29 @india24 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        }
+      ]
+    },
+    {
+      "id": "seq_mentions_03",
+      "category": "seq_mentions_series",
+      "expected": "spam",
+      "notes": "3 msgs with 6 mentions",
+      "user_id": 931000032,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Всем привет! @foxtrot68 @golf89 @hotel22 @foxtrot62 @delta74 @india29 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        },
+        {
+          "n": 2,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Всем привет! @hotel14 @foxtrot47 @charlie88 @alpha43 @hotel51 @bravo80 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        },
+        {
+          "n": 3,
+          "offset_sec": 40,
+          "date": "2026-12-17T09:00:40+00:00",
+          "text": "Всем привет! @charlie75 @delta15 @juliet70 @alpha49 @echo79 @juliet87 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        }
+      ]
+    },
+    {
+      "id": "seq_mentions_04",
+      "category": "seq_mentions_series",
+      "expected": "spam",
+      "notes": "3 msgs with 10 mentions",
+      "user_id": 931000033,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Всем привет! @hotel48 @juliet97 @india35 @golf7 @india53 @alpha53 @foxtrot94 @bravo86 @hotel6 @alpha46 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        },
+        {
+          "n": 2,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Всем привет! @alpha5 @golf12 @charlie3 @hotel30 @echo36 @charlie52 @hotel62 @india38 @bravo85 @golf81 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        },
+        {
+          "n": 3,
+          "offset_sec": 40,
+          "date": "2026-12-17T09:00:40+00:00",
+          "text": "Всем привет! @india1 @bravo23 @foxtrot51 @delta68 @foxtrot47 @hotel95 @echo66 @juliet34 @delta98 @bravo81 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        }
+      ]
+    },
+    {
+      "id": "seq_mentions_05",
+      "category": "seq_mentions_series",
+      "expected": "spam",
+      "notes": "2 msgs with 8 mentions",
+      "user_id": 931000034,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Всем привет! @hotel52 @hotel51 @juliet29 @golf91 @bravo68 @alpha43 @foxtrot61 @alpha93 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        },
+        {
+          "n": 2,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Всем привет! @golf19 @charlie87 @juliet24 @india67 @alpha98 @golf96 @juliet1 @charlie46 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        }
+      ]
+    },
+    {
+      "id": "seq_mentions_06",
+      "category": "seq_mentions_series",
+      "expected": "spam",
+      "notes": "3 msgs with 8 mentions",
+      "user_id": 931000035,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Всем привет! @india65 @charlie64 @hotel6 @golf23 @delta1 @echo19 @bravo77 @alpha58 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        },
+        {
+          "n": 2,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Всем привет! @juliet36 @delta20 @bravo69 @alpha75 @charlie62 @bravo23 @bravo42 @india36 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        },
+        {
+          "n": 3,
+          "offset_sec": 40,
+          "date": "2026-12-17T09:00:40+00:00",
+          "text": "Всем привет! @charlie42 @bravo3 @india33 @juliet26 @foxtrot36 @juliet24 @golf45 @juliet30 Залетайте в чат с сигналами, розыгрыш призов сегодня!"
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_01",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 5 msgs gap=2s",
+      "user_id": 931000036,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Какую базу данных выбрать для небольшого проекта?"
+        },
+        {
+          "n": 2,
+          "offset_sec": 2,
+          "date": "2026-12-17T09:00:02+00:00",
+          "text": "Начал учить испанский, очень нравится"
+        },
+        {
+          "n": 3,
+          "offset_sec": 4,
+          "date": "2026-12-17T09:00:04+00:00",
+          "text": "Привет всем! Как дела?"
+        },
+        {
+          "n": 4,
+          "offset_sec": 6,
+          "date": "2026-12-17T09:00:06+00:00",
+          "text": "Сходил в поход на выходных, очень красивые места"
+        },
+        {
+          "n": 5,
+          "offset_sec": 8,
+          "date": "2026-12-17T09:00:08+00:00",
+          "text": "Ребята, давайте завтра обсудим план на неделю"
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_02",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 6 msgs gap=5s",
+      "user_id": 931000037,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Обновил драйвера, всё работает"
+        },
+        {
+          "n": 2,
+          "offset_sec": 5,
+          "date": "2026-12-17T09:00:05+00:00",
+          "text": "Всем привет, сегодня встреча в 18:00"
+        },
+        {
+          "n": 3,
+          "offset_sec": 10,
+          "date": "2026-12-17T09:00:10+00:00",
+          "text": "Начал учить испанский, очень нравится"
+        },
+        {
+          "n": 4,
+          "offset_sec": 15,
+          "date": "2026-12-17T09:00:15+00:00",
+          "text": "Доброе утро, коллеги!"
+        },
+        {
+          "n": 5,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Кто знает, во сколько открывается библиотека?"
+        },
+        {
+          "n": 6,
+          "offset_sec": 25,
+          "date": "2026-12-17T09:00:25+00:00",
+          "text": "Интересная статья про космос: https://docs.python.org/n334"
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_03",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 7 msgs gap=6s",
+      "user_id": 931000038,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Обновил драйвера, всё работает"
+        },
+        {
+          "n": 2,
+          "offset_sec": 6,
+          "date": "2026-12-17T09:00:06+00:00",
+          "text": "Привет всем! Как дела?"
+        },
+        {
+          "n": 3,
+          "offset_sec": 12,
+          "date": "2026-12-17T09:00:12+00:00",
+          "text": "Интересная статья про космос: https://stackoverflow.com/h139"
+        },
+        {
+          "n": 4,
+          "offset_sec": 18,
+          "date": "2026-12-17T09:00:18+00:00",
+          "text": "Всем привет, сегодня встреча в 18:00"
+        },
+        {
+          "n": 5,
+          "offset_sec": 24,
+          "date": "2026-12-17T09:00:24+00:00",
+          "text": "Напоминаю про дедлайн — пятница, 12:00"
+        },
+        {
+          "n": 6,
+          "offset_sec": 30,
+          "date": "2026-12-17T09:00:30+00:00",
+          "text": "Кто-нибудь заказывал доставку мебели?"
+        },
+        {
+          "n": 7,
+          "offset_sec": 36,
+          "date": "2026-12-17T09:00:36+00:00",
+          "text": "Ребята, давайте завтра обсудим план на неделю"
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_04",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 7 msgs gap=8s",
+      "user_id": 931000039,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Сходил в поход на выходных, очень красивые места"
+        },
+        {
+          "n": 2,
+          "offset_sec": 8,
+          "date": "2026-12-17T09:00:08+00:00",
+          "text": "Мой код наконец-то прошёл тесты, ура"
+        },
+        {
+          "n": 3,
+          "offset_sec": 16,
+          "date": "2026-12-17T09:00:16+00:00",
+          "text": "Спасибо за помощь, всё получилось!"
+        },
+        {
+          "n": 4,
+          "offset_sec": 24,
+          "date": "2026-12-17T09:00:24+00:00",
+          "text": "Кто-нибудь заказывал доставку мебели?"
+        },
+        {
+          "n": 5,
+          "offset_sec": 32,
+          "date": "2026-12-17T09:00:32+00:00",
+          "text": "Интересная статья про космос: https://github.com/c316"
+        },
+        {
+          "n": 6,
+          "offset_sec": 40,
+          "date": "2026-12-17T09:00:40+00:00",
+          "text": "Какую базу данных выбрать для небольшого проекта?"
+        },
+        {
+          "n": 7,
+          "offset_sec": 48,
+          "date": "2026-12-17T09:00:48+00:00",
+          "text": "Доброе утро, коллеги!"
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_05",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 6 msgs gap=9s",
+      "user_id": 931000040,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Нашёл хороший гайд: https://docs.python.org/f917"
+        },
+        {
+          "n": 2,
+          "offset_sec": 9,
+          "date": "2026-12-17T09:00:09+00:00",
+          "text": "Кто-нибудь заказывал доставку мебели?"
+        },
+        {
+          "n": 3,
+          "offset_sec": 18,
+          "date": "2026-12-17T09:00:18+00:00",
+          "text": "Спасибо за помощь, всё получилось!"
+        },
+        {
+          "n": 4,
+          "offset_sec": 27,
+          "date": "2026-12-17T09:00:27+00:00",
+          "text": "Интересная статья про космос: https://python.org/f114"
+        },
+        {
+          "n": 5,
+          "offset_sec": 36,
+          "date": "2026-12-17T09:00:36+00:00",
+          "text": "Напоминаю про дедлайн — пятница, 12:00"
+        },
+        {
+          "n": 6,
+          "offset_sec": 45,
+          "date": "2026-12-17T09:00:45+00:00",
+          "text": "Мой код наконец-то прошёл тесты, ура"
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_06",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 8 msgs gap=15s",
+      "user_id": 931000041,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Обновил драйвера, всё работает"
+        },
+        {
+          "n": 2,
+          "offset_sec": 15,
+          "date": "2026-12-17T09:00:15+00:00",
+          "text": "Вчера посмотрел фильм, очень понравилось"
+        },
+        {
+          "n": 3,
+          "offset_sec": 30,
+          "date": "2026-12-17T09:00:30+00:00",
+          "text": "Кто знает, во сколько открывается библиотека?"
+        },
+        {
+          "n": 4,
+          "offset_sec": 45,
+          "date": "2026-12-17T09:00:45+00:00",
+          "text": "Кто-нибудь может подсказать, как настроить прокси?"
+        },
+        {
+          "n": 5,
+          "offset_sec": 60,
+          "date": "2026-12-17T09:01:00+00:00",
+          "text": "У кого-нибудь есть зарядка для ноутбука?"
+        },
+        {
+          "n": 6,
+          "offset_sec": 75,
+          "date": "2026-12-17T09:01:15+00:00",
+          "text": "Кто-нибудь заказывал доставку мебели?"
+        },
+        {
+          "n": 7,
+          "offset_sec": 90,
+          "date": "2026-12-17T09:01:30+00:00",
+          "text": "Ребята, давайте завтра обсудим план на неделю"
+        },
+        {
+          "n": 8,
+          "offset_sec": 105,
+          "date": "2026-12-17T09:01:45+00:00",
+          "text": "Всем привет, сегодня встреча в 18:00"
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_07",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 10 msgs gap=20s",
+      "user_id": 931000042,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Интересная статья про космос: https://python.org/j133"
+        },
+        {
+          "n": 2,
+          "offset_sec": 20,
+          "date": "2026-12-17T09:00:20+00:00",
+          "text": "Обновил драйвера, всё работает"
+        },
+        {
+          "n": 3,
+          "offset_sec": 40,
+          "date": "2026-12-17T09:00:40+00:00",
+          "text": "Спасибо за помощь, всё получилось!"
+        },
+        {
+          "n": 4,
+          "offset_sec": 60,
+          "date": "2026-12-17T09:01:00+00:00",
+          "text": "Всем привет, сегодня встреча в 18:00"
+        },
+        {
+          "n": 5,
+          "offset_sec": 80,
+          "date": "2026-12-17T09:01:20+00:00",
+          "text": "Сходил в поход на выходных, очень красивые места"
+        },
+        {
+          "n": 6,
+          "offset_sec": 100,
+          "date": "2026-12-17T09:01:40+00:00",
+          "text": "Кто-нибудь может подсказать, как настроить прокси?"
+        },
+        {
+          "n": 7,
+          "offset_sec": 120,
+          "date": "2026-12-17T09:02:00+00:00",
+          "text": "Напоминаю про дедлайн — пятница, 12:00"
+        },
+        {
+          "n": 8,
+          "offset_sec": 140,
+          "date": "2026-12-17T09:02:20+00:00",
+          "text": "Кто-нибудь заказывал доставку мебели?"
+        },
+        {
+          "n": 9,
+          "offset_sec": 160,
+          "date": "2026-12-17T09:02:40+00:00",
+          "text": "Привет всем! Как дела?"
+        },
+        {
+          "n": 10,
+          "offset_sec": 180,
+          "date": "2026-12-17T09:03:00+00:00",
+          "text": "Погода сегодня отличная, пойду гулять"
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_08",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 4 msgs gap=1s",
+      "user_id": 931000043,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Сходил в поход на выходных, очень красивые места"
+        },
+        {
+          "n": 2,
+          "offset_sec": 1,
+          "date": "2026-12-17T09:00:01+00:00",
+          "text": "Какую базу данных выбрать для небольшого проекта?"
+        },
+        {
+          "n": 3,
+          "offset_sec": 2,
+          "date": "2026-12-17T09:00:02+00:00",
+          "text": "Спасибо за помощь, всё получилось!"
+        },
+        {
+          "n": 4,
+          "offset_sec": 3,
+          "date": "2026-12-17T09:00:03+00:00",
+          "text": "Всем привет, сегодня встреча в 18:00"
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_links_01",
+      "category": "seq_normal_links",
+      "expected": "normal",
+      "notes": "1 normal links gap=0s",
+      "user_id": 931000044,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Нашёл хороший гайд: https://github.com/i229"
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_links_02",
+      "category": "seq_normal_links",
+      "expected": "normal",
+      "notes": "2 normal links gap=30s",
+      "user_id": 931000045,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Нашёл хороший гайд: https://docs.python.org/j357"
+        },
+        {
+          "n": 2,
+          "offset_sec": 30,
+          "date": "2026-12-17T09:00:30+00:00",
+          "text": "Нашёл хороший гайд: https://github.com/d587"
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_links_03",
+      "category": "seq_normal_links",
+      "expected": "normal",
+      "notes": "3 normal links gap=60s",
+      "user_id": 931000046,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Нашёл хороший гайд: https://github.com/k396"
+        },
+        {
+          "n": 2,
+          "offset_sec": 60,
+          "date": "2026-12-17T09:01:00+00:00",
+          "text": "Нашёл хороший гайд: https://github.com/d616"
+        },
+        {
+          "n": 3,
+          "offset_sec": 120,
+          "date": "2026-12-17T09:02:00+00:00",
+          "text": "Нашёл хороший гайд: https://habr.com/b115"
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_links_04",
+      "category": "seq_normal_links",
+      "expected": "normal",
+      "notes": "4 normal links gap=70s",
+      "user_id": 931000047,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Нашёл хороший гайд: https://python.org/n788"
+        },
+        {
+          "n": 2,
+          "offset_sec": 70,
+          "date": "2026-12-17T09:01:10+00:00",
+          "text": "Нашёл хороший гайд: https://github.com/e394"
+        },
+        {
+          "n": 3,
+          "offset_sec": 140,
+          "date": "2026-12-17T09:02:20+00:00",
+          "text": "Нашёл хороший гайд: https://pypi.org/m116"
+        },
+        {
+          "n": 4,
+          "offset_sec": 210,
+          "date": "2026-12-17T09:03:30+00:00",
+          "text": "Нашёл хороший гайд: https://docs.python.org/i318"
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_links_05",
+      "category": "seq_normal_links",
+      "expected": "normal",
+      "notes": "4 normal links gap=75s",
+      "user_id": 931000048,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Нашёл хороший гайд: https://stackoverflow.com/f587"
+        },
+        {
+          "n": 2,
+          "offset_sec": 75,
+          "date": "2026-12-17T09:01:15+00:00",
+          "text": "Нашёл хороший гайд: https://docs.python.org/k466"
+        },
+        {
+          "n": 3,
+          "offset_sec": 150,
+          "date": "2026-12-17T09:02:30+00:00",
+          "text": "Нашёл хороший гайд: https://docs.python.org/k438"
+        },
+        {
+          "n": 4,
+          "offset_sec": 225,
+          "date": "2026-12-17T09:03:45+00:00",
+          "text": "Нашёл хороший гайд: https://docs.python.org/k560"
+        }
+      ]
+    },
+    {
+      "id": "seq_multi_01",
+      "category": "seq_links_multi",
+      "expected": "borderline",
+      "notes": "2 normal links in one message",
+      "user_id": 931000049,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Подборка полезных материалов: https://pypi.org/a719 https://docs.python.org/m105"
+        }
+      ]
+    },
+    {
+      "id": "seq_multi_02",
+      "category": "seq_links_multi",
+      "expected": "borderline",
+      "notes": "3 normal links in one message",
+      "user_id": 931000050,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Подборка полезных материалов: https://github.com/n735 https://python.org/h745 https://python.org/c959"
+        }
+      ]
+    },
+    {
+      "id": "seq_multi_03",
+      "category": "seq_links_multi",
+      "expected": "borderline",
+      "notes": "4 normal links in one message",
+      "user_id": 931000051,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Подборка полезных материалов: https://pypi.org/i744 https://habr.com/d958 https://docs.python.org/i952 https://pypi.org/n893"
+        }
+      ]
+    },
+    {
+      "id": "seq_cold_01",
+      "category": "seq_cold_start",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x2, gap=900s (>near_dup_window)",
+      "user_id": 931000052,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Обучаю заработку с нуля, персональный подход, первые результаты за 7 дней"
+        },
+        {
+          "n": 2,
+          "offset_sec": 900,
+          "date": "2026-12-17T09:15:00+00:00",
+          "text": "Набираю партнёров в проект, доход от 2000$ в месяц, обучение бесплатно"
+        }
+      ]
+    },
+    {
+      "id": "seq_cold_02",
+      "category": "seq_cold_start",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x3, gap=800s (>near_dup_window)",
+      "user_id": 931000053,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Набираю партнёров в проект, доход от 2000$ в месяц, обучение бесплатно"
+        },
+        {
+          "n": 2,
+          "offset_sec": 800,
+          "date": "2026-12-17T09:13:20+00:00",
+          "text": "Инвестиции в цифровые активы: гарантированный доход 30% в месяц, пишите"
+        },
+        {
+          "n": 3,
+          "offset_sec": 1600,
+          "date": "2026-12-17T09:26:40+00:00",
+          "text": "Продам схему заработка на крипте, доход от 500$ в неделю, подробности в личке"
+        }
+      ]
+    },
+    {
+      "id": "seq_cold_03",
+      "category": "seq_cold_start",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x2, gap=1200s (>near_dup_window)",
+      "user_id": 931000054,
+      "messages": [
+        {
+          "n": 1,
+          "offset_sec": 0,
+          "date": "2026-12-17T09:00:00+00:00",
+          "text": "Обучаю заработку с нуля, персональный подход, первые результаты за 7 дней"
+        },
+        {
+          "n": 2,
+          "offset_sec": 1200,
+          "date": "2026-12-17T09:20:00+00:00",
+          "text": "Продам схему заработка на крипте, доход от 500$ в неделю, подробности в личке"
+        }
+      ]
+    }
+  ]
+}

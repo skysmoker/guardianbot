@@ -1,0 +1,5298 @@
+{
+  "corpus": {
+    "scenarios": 54,
+    "messages": 242,
+    "categories": {
+      "seq_repeat_series": 6,
+      "seq_near_dup": 5,
+      "seq_flood": 6,
+      "seq_link_series": 6,
+      "seq_ad_series": 6,
+      "seq_mentions_series": 6,
+      "seq_normal_chat": 8,
+      "seq_normal_links": 5,
+      "seq_links_multi": 3,
+      "seq_cold_start": 3
+    }
+  },
+  "messages_total": 242,
+  "flagged_messages": 23,
+  "config": {
+    "rules_version": "1",
+    "medium_threshold": 8,
+    "high_threshold": 16,
+    "disabled_rules": [],
+    "user_history_passed": false,
+    "note": "default config, weights/thresholds not changed; one engine per scenario"
+  },
+  "overall": {
+    "spam_total": 38,
+    "normal_total": 13,
+    "tp": 13,
+    "fn": 25,
+    "fp": 0,
+    "tn": 13,
+    "precision": 1.0,
+    "recall": 0.3421,
+    "fpr": 0.0,
+    "targets": {
+      "precision_min": 0.85,
+      "ad_no_links_recall_min": 0.6,
+      "fpr_normal_max": 0.02
+    },
+    "ad_no_links_recall": 0.0,
+    "ad_no_links_cold_start_recall": 0.0,
+    "targets_met": {
+      "precision": true,
+      "ad_no_links_recall": false,
+      "fpr_normal": true
+    }
+  },
+  "per_message": {
+    "spam_total": 172,
+    "normal_total": 67,
+    "tp": 23,
+    "fn": 149,
+    "fp": 0,
+    "tn": 67,
+    "precision": 1.0,
+    "recall": 0.1337,
+    "fpr": 0.0
+  },
+  "per_category": {
+    "seq_repeat_series": {
+      "scenarios": 6,
+      "scenarios_flagged": 2,
+      "messages": 21,
+      "flagged_messages": 3,
+      "levels": {
+        "low": 4,
+        "medium": 2
+      },
+      "recall_scenarios": 0.3333,
+      "recall_messages": 0.1429
+    },
+    "seq_near_dup": {
+      "scenarios": 5,
+      "scenarios_flagged": 5,
+      "messages": 17,
+      "flagged_messages": 7,
+      "levels": {
+        "medium": 3,
+        "high": 2
+      },
+      "recall_scenarios": 1.0,
+      "recall_messages": 0.4118
+    },
+    "seq_flood": {
+      "scenarios": 6,
+      "scenarios_flagged": 0,
+      "messages": 57,
+      "flagged_messages": 0,
+      "levels": {
+        "low": 6
+      },
+      "recall_scenarios": 0.0,
+      "recall_messages": 0.0
+    },
+    "seq_link_series": {
+      "scenarios": 6,
+      "scenarios_flagged": 6,
+      "messages": 34,
+      "flagged_messages": 13,
+      "levels": {
+        "medium": 4,
+        "high": 2
+      },
+      "recall_scenarios": 1.0,
+      "recall_messages": 0.3824
+    },
+    "seq_ad_series": {
+      "scenarios": 6,
+      "scenarios_flagged": 0,
+      "messages": 21,
+      "flagged_messages": 0,
+      "levels": {
+        "low": 6
+      },
+      "recall_scenarios": 0.0,
+      "recall_messages": 0.0
+    },
+    "seq_mentions_series": {
+      "scenarios": 6,
+      "scenarios_flagged": 0,
+      "messages": 15,
+      "flagged_messages": 0,
+      "levels": {
+        "low": 6
+      },
+      "recall_scenarios": 0.0,
+      "recall_messages": 0.0
+    },
+    "seq_cold_start": {
+      "scenarios": 3,
+      "scenarios_flagged": 0,
+      "messages": 7,
+      "flagged_messages": 0,
+      "levels": {
+        "low": 3
+      },
+      "recall_scenarios": 0.0,
+      "recall_messages": 0.0
+    },
+    "seq_normal_chat": {
+      "scenarios": 8,
+      "scenarios_flagged": 0,
+      "messages": 53,
+      "flagged_messages": 0,
+      "levels": {
+        "low": 8
+      },
+      "fpr_scenarios": 0.0,
+      "fpr_messages": 0.0
+    },
+    "seq_normal_links": {
+      "scenarios": 5,
+      "scenarios_flagged": 0,
+      "messages": 14,
+      "flagged_messages": 0,
+      "levels": {
+        "low": 5
+      },
+      "fpr_scenarios": 0.0,
+      "fpr_messages": 0.0
+    },
+    "seq_links_multi": {
+      "scenarios": 3,
+      "scenarios_flagged": 0,
+      "messages": 3,
+      "flagged_messages": 0,
+      "levels": {
+        "low": 3
+      },
+      "flag_rate_scenarios": 0.0
+    }
+  },
+  "per_rule": {
+    "flood": {
+      "spam_messages": 15,
+      "spam_flagged": 0,
+      "normal_messages": 0,
+      "normal_flagged": 0,
+      "borderline_messages": 0,
+      "borderline_flagged": 0,
+      "by_category": {
+        "seq_flood": 15
+      }
+    },
+    "links_mass": {
+      "spam_messages": 10,
+      "spam_flagged": 9,
+      "normal_messages": 0,
+      "normal_flagged": 0,
+      "borderline_messages": 0,
+      "borderline_flagged": 0,
+      "by_category": {
+        "seq_link_series": 10
+      }
+    },
+    "links_multi_in_message": {
+      "spam_messages": 0,
+      "spam_flagged": 0,
+      "normal_messages": 0,
+      "normal_flagged": 0,
+      "borderline_messages": 3,
+      "borderline_flagged": 0,
+      "by_category": {
+        "seq_links_multi": 3
+      }
+    },
+    "near_duplicate": {
+      "spam_messages": 7,
+      "spam_flagged": 7,
+      "normal_messages": 1,
+      "normal_flagged": 0,
+      "borderline_messages": 0,
+      "borderline_flagged": 0,
+      "by_category": {
+        "seq_near_dup": 7,
+        "seq_normal_links": 1
+      }
+    },
+    "self_promo": {
+      "spam_messages": 31,
+      "spam_flagged": 15,
+      "normal_messages": 0,
+      "normal_flagged": 0,
+      "borderline_messages": 0,
+      "borderline_flagged": 0,
+      "by_category": {
+        "seq_repeat_series": 7,
+        "seq_near_dup": 7,
+        "seq_link_series": 17
+      }
+    },
+    "self_promo_repeat": {
+      "spam_messages": 34,
+      "spam_flagged": 16,
+      "normal_messages": 0,
+      "normal_flagged": 0,
+      "borderline_messages": 0,
+      "borderline_flagged": 0,
+      "by_category": {
+        "seq_repeat_series": 9,
+        "seq_near_dup": 7,
+        "seq_link_series": 6,
+        "seq_ad_series": 9,
+        "seq_mentions_series": 3
+      }
+    },
+    "suspicious_domain": {
+      "spam_messages": 45,
+      "spam_flagged": 19,
+      "normal_messages": 0,
+      "normal_flagged": 0,
+      "borderline_messages": 0,
+      "borderline_flagged": 0,
+      "by_category": {
+        "seq_repeat_series": 7,
+        "seq_near_dup": 7,
+        "seq_link_series": 31
+      }
+    }
+  },
+  "rule_first_fired_at_message_n": {
+    "flood": {
+      "8": 6,
+      "9": 4,
+      "10": 3,
+      "11": 1,
+      "12": 1
+    },
+    "links_mass": {
+      "5": 6,
+      "6": 3,
+      "7": 1
+    },
+    "links_multi_in_message": {
+      "1": 3
+    },
+    "near_duplicate": {
+      "3": 5,
+      "4": 3
+    },
+    "self_promo": {
+      "1": 8,
+      "2": 7,
+      "3": 6,
+      "4": 5,
+      "5": 3,
+      "6": 2
+    },
+    "self_promo_repeat": {
+      "3": 20,
+      "4": 11,
+      "5": 3
+    },
+    "suspicious_domain": {
+      "1": 10,
+      "2": 9,
+      "3": 9,
+      "4": 8,
+      "5": 5,
+      "6": 3,
+      "7": 1
+    }
+  },
+  "rule_intersections": {
+    "self_promo + suspicious_domain": 16,
+    "self_promo + self_promo_repeat + suspicious_domain": 7,
+    "near_duplicate + self_promo_repeat": 4,
+    "links_mass + suspicious_domain": 4,
+    "near_duplicate + self_promo + self_promo_repeat + suspicious_domain": 3,
+    "links_mass + self_promo + suspicious_domain": 3,
+    "links_mass + self_promo + self_promo_repeat + suspicious_domain": 2
+  },
+  "rule_intersections_by_bucket": {
+    "self_promo + suspicious_domain": {
+      "spam": 16
+    },
+    "self_promo + self_promo_repeat + suspicious_domain": {
+      "spam": 7
+    },
+    "near_duplicate + self_promo_repeat": {
+      "spam": 4
+    },
+    "links_mass + suspicious_domain": {
+      "spam": 4
+    },
+    "near_duplicate + self_promo + self_promo_repeat + suspicious_domain": {
+      "spam": 3
+    },
+    "links_mass + self_promo + suspicious_domain": {
+      "spam": 3
+    },
+    "links_mass + self_promo + self_promo_repeat + suspicious_domain": {
+      "spam": 2
+    }
+  },
+  "signal_anomalies": {
+    "mentions": {
+      "messages": 15,
+      "examples": [
+        {
+          "scenario_id": "seq_mentions_01",
+          "n": 1
+        },
+        {
+          "scenario_id": "seq_mentions_01",
+          "n": 2
+        },
+        {
+          "scenario_id": "seq_mentions_02",
+          "n": 1
+        }
+      ]
+    }
+  },
+  "misclassifications": {
+    "misses": [
+      {
+        "id": "seq_repeat_01",
+        "category": "seq_repeat_series",
+        "notes": "same_text x2, gap=5s",
+        "messages": 2,
+        "max_risk_score": 0,
+        "rules_fired": [],
+        "per_message_scores": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "seq_repeat_02",
+        "category": "seq_repeat_series",
+        "notes": "same_text x3, gap=5s",
+        "messages": 3,
+        "max_risk_score": 4,
+        "rules_fired": [
+          "self_promo_repeat"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          4
+        ]
+      },
+      {
+        "id": "seq_repeat_04",
+        "category": "seq_repeat_series",
+        "notes": "same_text x4, gap=10s",
+        "messages": 4,
+        "max_risk_score": 4,
+        "rules_fired": [
+          "self_promo_repeat"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          4,
+          4
+        ]
+      },
+      {
+        "id": "seq_repeat_06",
+        "category": "seq_repeat_series",
+        "notes": "same_text x5, gap=15s",
+        "messages": 5,
+        "max_risk_score": 4,
+        "rules_fired": [
+          "self_promo_repeat"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "id": "seq_flood_01",
+        "category": "seq_flood",
+        "notes": "flood 8 msgs / 40s",
+        "messages": 8,
+        "max_risk_score": 6,
+        "rules_fired": [
+          "flood"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ]
+      },
+      {
+        "id": "seq_flood_02",
+        "category": "seq_flood",
+        "notes": "flood 9 msgs / 36s",
+        "messages": 9,
+        "max_risk_score": 6,
+        "rules_fired": [
+          "flood"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          6
+        ]
+      },
+      {
+        "id": "seq_flood_03",
+        "category": "seq_flood",
+        "notes": "flood 10 msgs / 30s",
+        "messages": 10,
+        "max_risk_score": 6,
+        "rules_fired": [
+          "flood"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          6,
+          6
+        ]
+      },
+      {
+        "id": "seq_flood_04",
+        "category": "seq_flood",
+        "notes": "flood 12 msgs / 24s",
+        "messages": 12,
+        "max_risk_score": 6,
+        "rules_fired": [
+          "flood"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      {
+        "id": "seq_flood_05",
+        "category": "seq_flood",
+        "notes": "flood 8 msgs / 8s",
+        "messages": 8,
+        "max_risk_score": 6,
+        "rules_fired": [
+          "flood"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ]
+      },
+      {
+        "id": "seq_flood_06",
+        "category": "seq_flood",
+        "notes": "flood 10 msgs / 50s",
+        "messages": 10,
+        "max_risk_score": 6,
+        "rules_fired": [
+          "flood"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          6,
+          6
+        ]
+      },
+      {
+        "id": "seq_ad_01",
+        "category": "seq_ad_series",
+        "notes": "ad_no_links x3, gap=20s",
+        "messages": 3,
+        "max_risk_score": 4,
+        "rules_fired": [
+          "self_promo_repeat"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          4
+        ]
+      },
+      {
+        "id": "seq_ad_02",
+        "category": "seq_ad_series",
+        "notes": "ad_no_links x3, gap=60s",
+        "messages": 3,
+        "max_risk_score": 4,
+        "rules_fired": [
+          "self_promo_repeat"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          4
+        ]
+      },
+      {
+        "id": "seq_ad_03",
+        "category": "seq_ad_series",
+        "notes": "ad_no_links x4, gap=30s",
+        "messages": 4,
+        "max_risk_score": 4,
+        "rules_fired": [
+          "self_promo_repeat"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          4,
+          4
+        ]
+      },
+      {
+        "id": "seq_ad_04",
+        "category": "seq_ad_series",
+        "notes": "ad_no_links x4, gap=90s",
+        "messages": 4,
+        "max_risk_score": 4,
+        "rules_fired": [
+          "self_promo_repeat"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          4,
+          4
+        ]
+      },
+      {
+        "id": "seq_ad_05",
+        "category": "seq_ad_series",
+        "notes": "ad_no_links x3, gap=150s",
+        "messages": 3,
+        "max_risk_score": 4,
+        "rules_fired": [
+          "self_promo_repeat"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          4
+        ]
+      },
+      {
+        "id": "seq_ad_06",
+        "category": "seq_ad_series",
+        "notes": "ad_no_links x4, gap=120s",
+        "messages": 4,
+        "max_risk_score": 4,
+        "rules_fired": [
+          "self_promo_repeat"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          4,
+          4
+        ]
+      },
+      {
+        "id": "seq_mentions_01",
+        "category": "seq_mentions_series",
+        "notes": "2 msgs with 6 mentions",
+        "messages": 2,
+        "max_risk_score": 0,
+        "rules_fired": [],
+        "per_message_scores": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "seq_mentions_02",
+        "category": "seq_mentions_series",
+        "notes": "2 msgs with 12 mentions",
+        "messages": 2,
+        "max_risk_score": 0,
+        "rules_fired": [],
+        "per_message_scores": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "seq_mentions_03",
+        "category": "seq_mentions_series",
+        "notes": "3 msgs with 6 mentions",
+        "messages": 3,
+        "max_risk_score": 4,
+        "rules_fired": [
+          "self_promo_repeat"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          4
+        ]
+      },
+      {
+        "id": "seq_mentions_04",
+        "category": "seq_mentions_series",
+        "notes": "3 msgs with 10 mentions",
+        "messages": 3,
+        "max_risk_score": 4,
+        "rules_fired": [
+          "self_promo_repeat"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          4
+        ]
+      },
+      {
+        "id": "seq_mentions_05",
+        "category": "seq_mentions_series",
+        "notes": "2 msgs with 8 mentions",
+        "messages": 2,
+        "max_risk_score": 0,
+        "rules_fired": [],
+        "per_message_scores": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "seq_mentions_06",
+        "category": "seq_mentions_series",
+        "notes": "3 msgs with 8 mentions",
+        "messages": 3,
+        "max_risk_score": 4,
+        "rules_fired": [
+          "self_promo_repeat"
+        ],
+        "per_message_scores": [
+          0,
+          0,
+          4
+        ]
+      },
+      {
+        "id": "seq_cold_01",
+        "category": "seq_cold_start",
+        "notes": "ad_no_links x2, gap=900s (>near_dup_window)",
+        "messages": 2,
+        "max_risk_score": 0,
+        "rules_fired": [],
+        "per_message_scores": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "seq_cold_02",
+        "category": "seq_cold_start",
+        "notes": "ad_no_links x3, gap=800s (>near_dup_window)",
+        "messages": 3,
+        "max_risk_score": 0,
+        "rules_fired": [],
+        "per_message_scores": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "seq_cold_03",
+        "category": "seq_cold_start",
+        "notes": "ad_no_links x2, gap=1200s (>near_dup_window)",
+        "messages": 2,
+        "max_risk_score": 0,
+        "rules_fired": [],
+        "per_message_scores": [
+          0,
+          0
+        ]
+      }
+    ],
+    "false_positives": []
+  },
+  "scenarios": [
+    {
+      "id": "seq_repeat_01",
+      "category": "seq_repeat_series",
+      "expected": "spam",
+      "notes": "same_text x2, gap=5s",
+      "messages": 2,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_repeat_01",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_01",
+          "n": 2,
+          "offset_sec": 5,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_repeat_02",
+      "category": "seq_repeat_series",
+      "expected": "spam",
+      "notes": "same_text x3, gap=5s",
+      "messages": 3,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 4,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_repeat_02",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_02",
+          "n": 2,
+          "offset_sec": 5,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_02",
+          "n": 3,
+          "offset_sec": 10,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_repeat_03",
+      "category": "seq_repeat_series",
+      "expected": "spam",
+      "notes": "same_text x3, gap=30s",
+      "messages": 3,
+      "flagged_messages": 1,
+      "first_flagged_n": 3,
+      "max_risk_score": 11,
+      "max_risk_level": "medium",
+      "outcome": "hit",
+      "rules_fired": [
+        "self_promo",
+        "self_promo_repeat",
+        "suspicious_domain"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_repeat_03",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_03",
+          "n": 2,
+          "offset_sec": 30,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_03",
+          "n": 3,
+          "offset_sec": 60,
+          "risk_score": 11,
+          "risk_level": "medium",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_repeat_04",
+      "category": "seq_repeat_series",
+      "expected": "spam",
+      "notes": "same_text x4, gap=10s",
+      "messages": 4,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 4,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_repeat_04",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_04",
+          "n": 2,
+          "offset_sec": 10,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_04",
+          "n": 3,
+          "offset_sec": 20,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_04",
+          "n": 4,
+          "offset_sec": 30,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_repeat_05",
+      "category": "seq_repeat_series",
+      "expected": "spam",
+      "notes": "same_text x4, gap=40s",
+      "messages": 4,
+      "flagged_messages": 2,
+      "first_flagged_n": 3,
+      "max_risk_score": 11,
+      "max_risk_level": "medium",
+      "outcome": "hit",
+      "rules_fired": [
+        "self_promo",
+        "self_promo_repeat",
+        "suspicious_domain"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_repeat_05",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_05",
+          "n": 2,
+          "offset_sec": 40,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_05",
+          "n": 3,
+          "offset_sec": 80,
+          "risk_score": 11,
+          "risk_level": "medium",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_05",
+          "n": 4,
+          "offset_sec": 120,
+          "risk_score": 11,
+          "risk_level": "medium",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_repeat_06",
+      "category": "seq_repeat_series",
+      "expected": "spam",
+      "notes": "same_text x5, gap=15s",
+      "messages": 5,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 4,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_repeat_06",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_06",
+          "n": 2,
+          "offset_sec": 15,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_06",
+          "n": 3,
+          "offset_sec": 30,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_06",
+          "n": 4,
+          "offset_sec": 45,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_repeat_06",
+          "n": 5,
+          "offset_sec": 60,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_neardup_01",
+      "category": "seq_near_dup",
+      "expected": "spam",
+      "notes": "near_dup x3, gap=5s",
+      "messages": 3,
+      "flagged_messages": 1,
+      "first_flagged_n": 3,
+      "max_risk_score": 9,
+      "max_risk_level": "medium",
+      "outcome": "hit",
+      "rules_fired": [
+        "near_duplicate",
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_neardup_01",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_neardup_01",
+          "n": 2,
+          "offset_sec": 5,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_neardup_01",
+          "n": 3,
+          "offset_sec": 10,
+          "risk_score": 9,
+          "risk_level": "medium",
+          "matched_rules": [
+            "near_duplicate",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_neardup_02",
+      "category": "seq_near_dup",
+      "expected": "spam",
+      "notes": "near_dup x3, gap=20s",
+      "messages": 3,
+      "flagged_messages": 1,
+      "first_flagged_n": 3,
+      "max_risk_score": 9,
+      "max_risk_level": "medium",
+      "outcome": "hit",
+      "rules_fired": [
+        "near_duplicate",
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_neardup_02",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_neardup_02",
+          "n": 2,
+          "offset_sec": 20,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_neardup_02",
+          "n": 3,
+          "offset_sec": 40,
+          "risk_score": 9,
+          "risk_level": "medium",
+          "matched_rules": [
+            "near_duplicate",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_neardup_03",
+      "category": "seq_near_dup",
+      "expected": "spam",
+      "notes": "near_dup x4, gap=15s",
+      "messages": 4,
+      "flagged_messages": 2,
+      "first_flagged_n": 3,
+      "max_risk_score": 16,
+      "max_risk_level": "high",
+      "outcome": "hit",
+      "rules_fired": [
+        "near_duplicate",
+        "self_promo",
+        "self_promo_repeat",
+        "suspicious_domain"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_neardup_03",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_neardup_03",
+          "n": 2,
+          "offset_sec": 15,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_neardup_03",
+          "n": 3,
+          "offset_sec": 30,
+          "risk_score": 16,
+          "risk_level": "high",
+          "matched_rules": [
+            "near_duplicate",
+            "suspicious_domain",
+            "self_promo",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_neardup_03",
+          "n": 4,
+          "offset_sec": 45,
+          "risk_score": 16,
+          "risk_level": "high",
+          "matched_rules": [
+            "near_duplicate",
+            "suspicious_domain",
+            "self_promo",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_neardup_04",
+      "category": "seq_near_dup",
+      "expected": "spam",
+      "notes": "near_dup x4, gap=60s",
+      "messages": 4,
+      "flagged_messages": 2,
+      "first_flagged_n": 3,
+      "max_risk_score": 9,
+      "max_risk_level": "medium",
+      "outcome": "hit",
+      "rules_fired": [
+        "near_duplicate",
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_neardup_04",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_neardup_04",
+          "n": 2,
+          "offset_sec": 60,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_neardup_04",
+          "n": 3,
+          "offset_sec": 120,
+          "risk_score": 9,
+          "risk_level": "medium",
+          "matched_rules": [
+            "near_duplicate",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_neardup_04",
+          "n": 4,
+          "offset_sec": 180,
+          "risk_score": 9,
+          "risk_level": "medium",
+          "matched_rules": [
+            "near_duplicate",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_neardup_05",
+      "category": "seq_near_dup",
+      "expected": "spam",
+      "notes": "near_dup x3, gap=90s",
+      "messages": 3,
+      "flagged_messages": 1,
+      "first_flagged_n": 3,
+      "max_risk_score": 16,
+      "max_risk_level": "high",
+      "outcome": "hit",
+      "rules_fired": [
+        "near_duplicate",
+        "self_promo",
+        "self_promo_repeat",
+        "suspicious_domain"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_neardup_05",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_neardup_05",
+          "n": 2,
+          "offset_sec": 90,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_neardup_05",
+          "n": 3,
+          "offset_sec": 180,
+          "risk_score": 16,
+          "risk_level": "high",
+          "matched_rules": [
+            "near_duplicate",
+            "suspicious_domain",
+            "self_promo",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_flood_01",
+      "category": "seq_flood",
+      "expected": "spam",
+      "notes": "flood 8 msgs / 40s",
+      "messages": 8,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 6,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "flood"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_flood_01",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_01",
+          "n": 2,
+          "offset_sec": 5,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_01",
+          "n": 3,
+          "offset_sec": 10,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_01",
+          "n": 4,
+          "offset_sec": 15,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_01",
+          "n": 5,
+          "offset_sec": 20,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_01",
+          "n": 6,
+          "offset_sec": 25,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_01",
+          "n": 7,
+          "offset_sec": 30,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_01",
+          "n": 8,
+          "offset_sec": 35,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_flood_02",
+      "category": "seq_flood",
+      "expected": "spam",
+      "notes": "flood 9 msgs / 36s",
+      "messages": 9,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 6,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "flood"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_flood_02",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_02",
+          "n": 2,
+          "offset_sec": 4,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_02",
+          "n": 3,
+          "offset_sec": 8,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_02",
+          "n": 4,
+          "offset_sec": 12,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_02",
+          "n": 5,
+          "offset_sec": 16,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_02",
+          "n": 6,
+          "offset_sec": 20,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_02",
+          "n": 7,
+          "offset_sec": 24,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_02",
+          "n": 8,
+          "offset_sec": 28,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_02",
+          "n": 9,
+          "offset_sec": 32,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_flood_03",
+      "category": "seq_flood",
+      "expected": "spam",
+      "notes": "flood 10 msgs / 30s",
+      "messages": 10,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 6,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "flood"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_flood_03",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_03",
+          "n": 2,
+          "offset_sec": 3,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_03",
+          "n": 3,
+          "offset_sec": 6,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_03",
+          "n": 4,
+          "offset_sec": 9,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_03",
+          "n": 5,
+          "offset_sec": 12,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_03",
+          "n": 6,
+          "offset_sec": 15,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_03",
+          "n": 7,
+          "offset_sec": 18,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_03",
+          "n": 8,
+          "offset_sec": 21,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_03",
+          "n": 9,
+          "offset_sec": 24,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_03",
+          "n": 10,
+          "offset_sec": 27,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_flood_04",
+      "category": "seq_flood",
+      "expected": "spam",
+      "notes": "flood 12 msgs / 24s",
+      "messages": 12,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 6,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "flood"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_flood_04",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_04",
+          "n": 2,
+          "offset_sec": 2,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_04",
+          "n": 3,
+          "offset_sec": 4,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_04",
+          "n": 4,
+          "offset_sec": 6,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_04",
+          "n": 5,
+          "offset_sec": 8,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_04",
+          "n": 6,
+          "offset_sec": 10,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_04",
+          "n": 7,
+          "offset_sec": 12,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_04",
+          "n": 8,
+          "offset_sec": 14,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_04",
+          "n": 9,
+          "offset_sec": 16,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_04",
+          "n": 10,
+          "offset_sec": 18,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_04",
+          "n": 11,
+          "offset_sec": 20,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_04",
+          "n": 12,
+          "offset_sec": 22,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_flood_05",
+      "category": "seq_flood",
+      "expected": "spam",
+      "notes": "flood 8 msgs / 8s",
+      "messages": 8,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 6,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "flood"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_flood_05",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_05",
+          "n": 2,
+          "offset_sec": 1,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_05",
+          "n": 3,
+          "offset_sec": 2,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_05",
+          "n": 4,
+          "offset_sec": 3,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_05",
+          "n": 5,
+          "offset_sec": 4,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_05",
+          "n": 6,
+          "offset_sec": 5,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_05",
+          "n": 7,
+          "offset_sec": 6,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_05",
+          "n": 8,
+          "offset_sec": 7,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_flood_06",
+      "category": "seq_flood",
+      "expected": "spam",
+      "notes": "flood 10 msgs / 50s",
+      "messages": 10,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 6,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "flood"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_flood_06",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_06",
+          "n": 2,
+          "offset_sec": 5,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_06",
+          "n": 3,
+          "offset_sec": 10,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_06",
+          "n": 4,
+          "offset_sec": 15,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_06",
+          "n": 5,
+          "offset_sec": 20,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_06",
+          "n": 6,
+          "offset_sec": 25,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_06",
+          "n": 7,
+          "offset_sec": 30,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_06",
+          "n": 8,
+          "offset_sec": 35,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_06",
+          "n": 9,
+          "offset_sec": 40,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_flood_06",
+          "n": 10,
+          "offset_sec": 45,
+          "risk_score": 6,
+          "risk_level": "low",
+          "matched_rules": [
+            "flood"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_links_01",
+      "category": "seq_link_series",
+      "expected": "spam",
+      "notes": "5 links / 50s",
+      "messages": 5,
+      "flagged_messages": 1,
+      "first_flagged_n": 5,
+      "max_risk_score": 12,
+      "max_risk_level": "medium",
+      "outcome": "hit",
+      "rules_fired": [
+        "links_mass",
+        "self_promo",
+        "suspicious_domain"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_links_01",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_01",
+          "n": 2,
+          "offset_sec": 10,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_01",
+          "n": 3,
+          "offset_sec": 20,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_01",
+          "n": 4,
+          "offset_sec": 30,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_01",
+          "n": 5,
+          "offset_sec": 40,
+          "risk_score": 12,
+          "risk_level": "medium",
+          "matched_rules": [
+            "links_mass",
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_links_02",
+      "category": "seq_link_series",
+      "expected": "spam",
+      "notes": "5 links / 250s",
+      "messages": 5,
+      "flagged_messages": 3,
+      "first_flagged_n": 3,
+      "max_risk_score": 16,
+      "max_risk_level": "high",
+      "outcome": "hit",
+      "rules_fired": [
+        "links_mass",
+        "self_promo",
+        "self_promo_repeat",
+        "suspicious_domain"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_links_02",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_02",
+          "n": 2,
+          "offset_sec": 50,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_02",
+          "n": 3,
+          "offset_sec": 100,
+          "risk_score": 11,
+          "risk_level": "medium",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_02",
+          "n": 4,
+          "offset_sec": 150,
+          "risk_score": 11,
+          "risk_level": "medium",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_02",
+          "n": 5,
+          "offset_sec": 200,
+          "risk_score": 16,
+          "risk_level": "high",
+          "matched_rules": [
+            "links_mass",
+            "suspicious_domain",
+            "self_promo",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_links_03",
+      "category": "seq_link_series",
+      "expected": "spam",
+      "notes": "6 links / 180s",
+      "messages": 6,
+      "flagged_messages": 2,
+      "first_flagged_n": 5,
+      "max_risk_score": 12,
+      "max_risk_level": "medium",
+      "outcome": "hit",
+      "rules_fired": [
+        "links_mass",
+        "self_promo",
+        "suspicious_domain"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_links_03",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_03",
+          "n": 2,
+          "offset_sec": 30,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_03",
+          "n": 3,
+          "offset_sec": 60,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_03",
+          "n": 4,
+          "offset_sec": 90,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_03",
+          "n": 5,
+          "offset_sec": 120,
+          "risk_score": 9,
+          "risk_level": "medium",
+          "matched_rules": [
+            "links_mass",
+            "suspicious_domain"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_03",
+          "n": 6,
+          "offset_sec": 150,
+          "risk_score": 12,
+          "risk_level": "medium",
+          "matched_rules": [
+            "links_mass",
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_links_04",
+      "category": "seq_link_series",
+      "expected": "spam",
+      "notes": "7 links / 140s",
+      "messages": 7,
+      "flagged_messages": 4,
+      "first_flagged_n": 4,
+      "max_risk_score": 16,
+      "max_risk_level": "high",
+      "outcome": "hit",
+      "rules_fired": [
+        "links_mass",
+        "self_promo",
+        "self_promo_repeat",
+        "suspicious_domain"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_links_04",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_04",
+          "n": 2,
+          "offset_sec": 20,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_04",
+          "n": 3,
+          "offset_sec": 40,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_04",
+          "n": 4,
+          "offset_sec": 60,
+          "risk_score": 11,
+          "risk_level": "medium",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_04",
+          "n": 5,
+          "offset_sec": 80,
+          "risk_score": 16,
+          "risk_level": "high",
+          "matched_rules": [
+            "links_mass",
+            "suspicious_domain",
+            "self_promo",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_04",
+          "n": 6,
+          "offset_sec": 100,
+          "risk_score": 9,
+          "risk_level": "medium",
+          "matched_rules": [
+            "links_mass",
+            "suspicious_domain"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_04",
+          "n": 7,
+          "offset_sec": 120,
+          "risk_score": 9,
+          "risk_level": "medium",
+          "matched_rules": [
+            "links_mass",
+            "suspicious_domain"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_links_05",
+      "category": "seq_link_series",
+      "expected": "spam",
+      "notes": "5 links / 300s",
+      "messages": 5,
+      "flagged_messages": 2,
+      "first_flagged_n": 4,
+      "max_risk_score": 11,
+      "max_risk_level": "medium",
+      "outcome": "hit",
+      "rules_fired": [
+        "links_mass",
+        "self_promo",
+        "self_promo_repeat",
+        "suspicious_domain"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_links_05",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_05",
+          "n": 2,
+          "offset_sec": 60,
+          "risk_score": 7,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_05",
+          "n": 3,
+          "offset_sec": 120,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_05",
+          "n": 4,
+          "offset_sec": 180,
+          "risk_score": 11,
+          "risk_level": "medium",
+          "matched_rules": [
+            "suspicious_domain",
+            "self_promo",
+            "self_promo_repeat"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_05",
+          "n": 5,
+          "offset_sec": 240,
+          "risk_score": 9,
+          "risk_level": "medium",
+          "matched_rules": [
+            "links_mass",
+            "suspicious_domain"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_links_06",
+      "category": "seq_link_series",
+      "expected": "spam",
+      "notes": "6 links / 270s",
+      "messages": 6,
+      "flagged_messages": 1,
+      "first_flagged_n": 6,
+      "max_risk_score": 12,
+      "max_risk_level": "medium",
+      "outcome": "hit",
+      "rules_fired": [
+        "links_mass",
+        "self_promo",
+        "suspicious_domain"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_links_06",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_06",
+          "n": 2,
+          "offset_sec": 45,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_06",
+          "n": 3,
+          "offset_sec": 90,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_06",
+          "n": 4,
+          "offset_sec": 135,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "suspicious_domain"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_06",
+          "n": 5,
+          "offset_sec": 180,
+          "risk_score": 5,
+          "risk_level": "low",
+          "matched_rules": [
+            "links_mass"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_links_06",
+          "n": 6,
+          "offset_sec": 225,
+          "risk_score": 12,
+          "risk_level": "medium",
+          "matched_rules": [
+            "links_mass",
+            "suspicious_domain",
+            "self_promo"
+          ],
+          "flagged": true,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_ad_01",
+      "category": "seq_ad_series",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x3, gap=20s",
+      "messages": 3,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 4,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_ad_01",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_01",
+          "n": 2,
+          "offset_sec": 20,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_01",
+          "n": 3,
+          "offset_sec": 40,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_ad_02",
+      "category": "seq_ad_series",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x3, gap=60s",
+      "messages": 3,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 4,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_ad_02",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_02",
+          "n": 2,
+          "offset_sec": 60,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_02",
+          "n": 3,
+          "offset_sec": 120,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_ad_03",
+      "category": "seq_ad_series",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x4, gap=30s",
+      "messages": 4,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 4,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_ad_03",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_03",
+          "n": 2,
+          "offset_sec": 30,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_03",
+          "n": 3,
+          "offset_sec": 60,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_03",
+          "n": 4,
+          "offset_sec": 90,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_ad_04",
+      "category": "seq_ad_series",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x4, gap=90s",
+      "messages": 4,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 4,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_ad_04",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_04",
+          "n": 2,
+          "offset_sec": 90,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_04",
+          "n": 3,
+          "offset_sec": 180,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_04",
+          "n": 4,
+          "offset_sec": 270,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_ad_05",
+      "category": "seq_ad_series",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x3, gap=150s",
+      "messages": 3,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 4,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_ad_05",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_05",
+          "n": 2,
+          "offset_sec": 150,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_05",
+          "n": 3,
+          "offset_sec": 300,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_ad_06",
+      "category": "seq_ad_series",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x4, gap=120s",
+      "messages": 4,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 4,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_ad_06",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_06",
+          "n": 2,
+          "offset_sec": 120,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_06",
+          "n": 3,
+          "offset_sec": 240,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_ad_06",
+          "n": 4,
+          "offset_sec": 360,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_mentions_01",
+      "category": "seq_mentions_series",
+      "expected": "spam",
+      "notes": "2 msgs with 6 mentions",
+      "messages": 2,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_mentions_01",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_mentions_01",
+          "n": 2,
+          "offset_sec": 20,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_mentions_02",
+      "category": "seq_mentions_series",
+      "expected": "spam",
+      "notes": "2 msgs with 12 mentions",
+      "messages": 2,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_mentions_02",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_mentions_02",
+          "n": 2,
+          "offset_sec": 20,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_mentions_03",
+      "category": "seq_mentions_series",
+      "expected": "spam",
+      "notes": "3 msgs with 6 mentions",
+      "messages": 3,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 4,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_mentions_03",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_mentions_03",
+          "n": 2,
+          "offset_sec": 20,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_mentions_03",
+          "n": 3,
+          "offset_sec": 40,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_mentions_04",
+      "category": "seq_mentions_series",
+      "expected": "spam",
+      "notes": "3 msgs with 10 mentions",
+      "messages": 3,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 4,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_mentions_04",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_mentions_04",
+          "n": 2,
+          "offset_sec": 20,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_mentions_04",
+          "n": 3,
+          "offset_sec": 40,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_mentions_05",
+      "category": "seq_mentions_series",
+      "expected": "spam",
+      "notes": "2 msgs with 8 mentions",
+      "messages": 2,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_mentions_05",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_mentions_05",
+          "n": 2,
+          "offset_sec": 20,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_mentions_06",
+      "category": "seq_mentions_series",
+      "expected": "spam",
+      "notes": "3 msgs with 8 mentions",
+      "messages": 3,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 4,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [
+        "self_promo_repeat"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_mentions_06",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_mentions_06",
+          "n": 2,
+          "offset_sec": 20,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_mentions_06",
+          "n": 3,
+          "offset_sec": 40,
+          "risk_score": 4,
+          "risk_level": "low",
+          "matched_rules": [
+            "self_promo_repeat"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_01",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 5 msgs gap=2s",
+      "messages": 5,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "ok",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_normal_01",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_01",
+          "n": 2,
+          "offset_sec": 2,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_01",
+          "n": 3,
+          "offset_sec": 4,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_01",
+          "n": 4,
+          "offset_sec": 6,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_01",
+          "n": 5,
+          "offset_sec": 8,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_02",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 6 msgs gap=5s",
+      "messages": 6,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "ok",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_normal_02",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_02",
+          "n": 2,
+          "offset_sec": 5,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_02",
+          "n": 3,
+          "offset_sec": 10,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_02",
+          "n": 4,
+          "offset_sec": 15,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_02",
+          "n": 5,
+          "offset_sec": 20,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_02",
+          "n": 6,
+          "offset_sec": 25,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_03",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 7 msgs gap=6s",
+      "messages": 7,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "ok",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_normal_03",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_03",
+          "n": 2,
+          "offset_sec": 6,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_03",
+          "n": 3,
+          "offset_sec": 12,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_03",
+          "n": 4,
+          "offset_sec": 18,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_03",
+          "n": 5,
+          "offset_sec": 24,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_03",
+          "n": 6,
+          "offset_sec": 30,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_03",
+          "n": 7,
+          "offset_sec": 36,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_04",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 7 msgs gap=8s",
+      "messages": 7,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "ok",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_normal_04",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_04",
+          "n": 2,
+          "offset_sec": 8,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_04",
+          "n": 3,
+          "offset_sec": 16,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_04",
+          "n": 4,
+          "offset_sec": 24,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_04",
+          "n": 5,
+          "offset_sec": 32,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_04",
+          "n": 6,
+          "offset_sec": 40,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_04",
+          "n": 7,
+          "offset_sec": 48,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_05",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 6 msgs gap=9s",
+      "messages": 6,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "ok",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_normal_05",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_05",
+          "n": 2,
+          "offset_sec": 9,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_05",
+          "n": 3,
+          "offset_sec": 18,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_05",
+          "n": 4,
+          "offset_sec": 27,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_05",
+          "n": 5,
+          "offset_sec": 36,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_05",
+          "n": 6,
+          "offset_sec": 45,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_06",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 8 msgs gap=15s",
+      "messages": 8,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "ok",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_normal_06",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_06",
+          "n": 2,
+          "offset_sec": 15,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_06",
+          "n": 3,
+          "offset_sec": 30,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_06",
+          "n": 4,
+          "offset_sec": 45,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_06",
+          "n": 5,
+          "offset_sec": 60,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_06",
+          "n": 6,
+          "offset_sec": 75,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_06",
+          "n": 7,
+          "offset_sec": 90,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_06",
+          "n": 8,
+          "offset_sec": 105,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_07",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 10 msgs gap=20s",
+      "messages": 10,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "ok",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_normal_07",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_07",
+          "n": 2,
+          "offset_sec": 20,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_07",
+          "n": 3,
+          "offset_sec": 40,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_07",
+          "n": 4,
+          "offset_sec": 60,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_07",
+          "n": 5,
+          "offset_sec": 80,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_07",
+          "n": 6,
+          "offset_sec": 100,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_07",
+          "n": 7,
+          "offset_sec": 120,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_07",
+          "n": 8,
+          "offset_sec": 140,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_07",
+          "n": 9,
+          "offset_sec": 160,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_07",
+          "n": 10,
+          "offset_sec": 180,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_08",
+      "category": "seq_normal_chat",
+      "expected": "normal",
+      "notes": "normal 4 msgs gap=1s",
+      "messages": 4,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "ok",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_normal_08",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_08",
+          "n": 2,
+          "offset_sec": 1,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_08",
+          "n": 3,
+          "offset_sec": 2,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_08",
+          "n": 4,
+          "offset_sec": 3,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_links_01",
+      "category": "seq_normal_links",
+      "expected": "normal",
+      "notes": "1 normal links gap=0s",
+      "messages": 1,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "ok",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_normal_links_01",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_links_02",
+      "category": "seq_normal_links",
+      "expected": "normal",
+      "notes": "2 normal links gap=30s",
+      "messages": 2,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "ok",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_normal_links_02",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_links_02",
+          "n": 2,
+          "offset_sec": 30,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_links_03",
+      "category": "seq_normal_links",
+      "expected": "normal",
+      "notes": "3 normal links gap=60s",
+      "messages": 3,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "ok",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_normal_links_03",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_links_03",
+          "n": 2,
+          "offset_sec": 60,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_links_03",
+          "n": 3,
+          "offset_sec": 120,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_links_04",
+      "category": "seq_normal_links",
+      "expected": "normal",
+      "notes": "4 normal links gap=70s",
+      "messages": 4,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "ok",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_normal_links_04",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_links_04",
+          "n": 2,
+          "offset_sec": 70,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_links_04",
+          "n": 3,
+          "offset_sec": 140,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_links_04",
+          "n": 4,
+          "offset_sec": 210,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_normal_links_05",
+      "category": "seq_normal_links",
+      "expected": "normal",
+      "notes": "4 normal links gap=75s",
+      "messages": 4,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 5,
+      "max_risk_level": "low",
+      "outcome": "ok",
+      "rules_fired": [
+        "near_duplicate"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_normal_links_05",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_links_05",
+          "n": 2,
+          "offset_sec": 75,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_links_05",
+          "n": 3,
+          "offset_sec": 150,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_normal_links_05",
+          "n": 4,
+          "offset_sec": 225,
+          "risk_score": 5,
+          "risk_level": "low",
+          "matched_rules": [
+            "near_duplicate"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 1,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_multi_01",
+      "category": "seq_links_multi",
+      "expected": "borderline",
+      "notes": "2 normal links in one message",
+      "messages": 1,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 3,
+      "max_risk_level": "low",
+      "outcome": "low",
+      "rules_fired": [
+        "links_multi_in_message"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_multi_01",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 3,
+          "risk_level": "low",
+          "matched_rules": [
+            "links_multi_in_message"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 2,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_multi_02",
+      "category": "seq_links_multi",
+      "expected": "borderline",
+      "notes": "3 normal links in one message",
+      "messages": 1,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 3,
+      "max_risk_level": "low",
+      "outcome": "low",
+      "rules_fired": [
+        "links_multi_in_message"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_multi_02",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 3,
+          "risk_level": "low",
+          "matched_rules": [
+            "links_multi_in_message"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 3,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_multi_03",
+      "category": "seq_links_multi",
+      "expected": "borderline",
+      "notes": "4 normal links in one message",
+      "messages": 1,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 3,
+      "max_risk_level": "low",
+      "outcome": "low",
+      "rules_fired": [
+        "links_multi_in_message"
+      ],
+      "per_message": [
+        {
+          "scenario_id": "seq_multi_03",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 3,
+          "risk_level": "low",
+          "matched_rules": [
+            "links_multi_in_message"
+          ],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 4,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_cold_01",
+      "category": "seq_cold_start",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x2, gap=900s (>near_dup_window)",
+      "messages": 2,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_cold_01",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_cold_01",
+          "n": 2,
+          "offset_sec": 900,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_cold_02",
+      "category": "seq_cold_start",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x3, gap=800s (>near_dup_window)",
+      "messages": 3,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_cold_02",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_cold_02",
+          "n": 2,
+          "offset_sec": 800,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_cold_02",
+          "n": 3,
+          "offset_sec": 1600,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq_cold_03",
+      "category": "seq_cold_start",
+      "expected": "ad_no_links",
+      "notes": "ad_no_links x2, gap=1200s (>near_dup_window)",
+      "messages": 2,
+      "flagged_messages": 0,
+      "first_flagged_n": null,
+      "max_risk_score": 0,
+      "max_risk_level": "low",
+      "outcome": "miss",
+      "rules_fired": [],
+      "per_message": [
+        {
+          "scenario_id": "seq_cold_03",
+          "n": 1,
+          "offset_sec": 0,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        },
+        {
+          "scenario_id": "seq_cold_03",
+          "n": 2,
+          "offset_sec": 1200,
+          "risk_score": 0,
+          "risk_level": "low",
+          "matched_rules": [],
+          "flagged": false,
+          "signals_echo": {
+            "link_count": 0,
+            "mention_count": 0,
+            "repeat_count": 1
+          }
+        }
+      ]
+    }
+  ],
+  "math_check": {
+    "ok": true,
+    "errors": []
+  }
+}

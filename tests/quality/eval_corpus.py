@@ -185,6 +185,42 @@ def _markdown(rep: dict) -> str:
     return "\n".join(lines)
 
 
+def _check_math(rep: dict) -> list[str]:
+    """Независимая сверка арифметики метрик v1 (пересчёт из строк); список расхождений."""
+    errs: list[str] = []
+    o = rep["overall"]
+    rows = rep["rows"]
+    spam = [r for r in rows if r["category"] in SPAM_CATS]
+    normal = [r for r in rows if r["category"] == "normal"]
+    tp = sum(1 for r in spam if r["outcome"] == "hit")
+    fn = sum(1 for r in spam if r["outcome"] == "miss")
+    fp = sum(1 for r in normal if r["outcome"] == "false_positive")
+    tn = sum(1 for r in normal if r["outcome"] == "ok")
+    if (tp, fn, fp, tn) != (o["tp"], o["fn"], o["fp"], o["tn"]):
+        errs.append(f"counts mismatch: recomputed {(tp, fn, fp, tn)} != reported {(o['tp'], o['fn'], o['fp'], o['tn'])}")
+    if tp + fn != len(spam) or fp + tn != len(normal):
+        errs.append("tp+fn or fp+tn != category size")
+    for name, val in (("precision", tp / (tp + fp) if tp + fp else 0.0),
+                      ("recall", tp / (tp + fn) if tp + fn else 0.0),
+                      ("fpr", fp / (fp + tn) if fp + tn else 0.0)):
+        if round(val, 4) != o[name]:
+            errs.append(f"{name}: recomputed {round(val, 4)} != reported {o[name]}")
+    ad = [r for r in spam if r["category"] == "ad_no_links"]
+    ad_rec = round(sum(1 for r in ad if r["outcome"] == "hit") / len(ad), 4) if ad else 0.0
+    if ad_rec != o["ad_no_links_recall"]:
+        errs.append(f"ad_no_links_recall: recomputed {ad_rec} != reported {o['ad_no_links_recall']}")
+    # «флаг» = medium/high, а outcome hit/false_positive/flagged должны совпадать с флагом
+    for r in rows:
+        flagged = r["risk_level"] in ("medium", "high")
+        if r["category"] in SPAM_CATS and (r["outcome"] == "hit") != flagged:
+            errs.append(f"{r['id']}: outcome {r['outcome']} inconsistent with level {r['risk_level']}")
+        if r["category"] == "normal" and (r["outcome"] == "false_positive") != flagged:
+            errs.append(f"{r['id']}: outcome {r['outcome']} inconsistent with level {r['risk_level']}")
+    if rep["corpus"]["size"] != len(rows) or sum(rep["corpus"]["categories"].values()) != len(rows):
+        errs.append("corpus size mismatch")
+    return errs
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", default=str(Path(__file__).with_name("corpus_v1.json")))
@@ -193,6 +229,8 @@ def main() -> int:
     args = ap.parse_args()
     corpus = json.loads(Path(args.corpus).read_text(encoding="utf-8"))
     rep = asyncio.run(evaluate(corpus))
+    errs = _check_math(rep)
+    rep["math_check"] = {"ok": not errs, "errors": errs}
     Path(args.out_json).write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
     md = _markdown(rep)
     Path(args.out_md).write_text(md + "\n", encoding="utf-8")
@@ -200,7 +238,8 @@ def main() -> int:
     print(f"size={rep['corpus']['size']} precision={o['precision']} recall={o['recall']} fpr={o['fpr']} ad_no_links_recall={o['ad_no_links_recall']}")
     print("per_category:", {k: (v['total'], v['flagged']) for k, v in rep['per_category'].items()})
     print("targets_met:", o["targets_met"])
-    return 0
+    print("math_check:", rep["math_check"])
+    return 0 if not errs else 1
 
 
 if __name__ == "__main__":
