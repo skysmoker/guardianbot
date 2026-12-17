@@ -26,12 +26,14 @@ MODULES = [
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", default="")
+    ap.add_argument("modules", nargs="*", help="модули-пути вместо стандартного списка (например, tests/quality/test_ops_prototype.py)")
     args = ap.parse_args()
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()
     per_module: dict[str, int] = {}
-    for name in MODULES:
-        mod = __import__(name, fromlist=["x"])
+    for name in (args.modules or MODULES):
+        dotted = name.replace("tests/", "tests.").replace("/", ".").removesuffix(".py")
+        mod = __import__(dotted, fromlist=["x"])
         s = loader.loadTestsFromModule(mod)
         per_module[name] = s.countTestCases()
         suite.addTest(s)
