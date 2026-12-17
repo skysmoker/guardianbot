@@ -9,6 +9,9 @@ backups/
 *.bak
 *.sql
 !docker/postgres-init/migrations/*.sql
+# D1: подготовленная миграция 007 (применяется отдельно владельцем; в migrations/ её нет)
+!docker/postgres-init/migrations_pending_007/*.sql
+!scripts/check_moderation_results_007.sql
 *.dump
 *.log
 
