@@ -15,7 +15,7 @@
 # Что нового в v3 (по сравнению с v2):
 #   * functional: кроме tests_run/ok проверяется, что стенд импортировал код ТЕКУЩЕГО HEAD
 #     (functional.json -> app_under_test.code_sha == git HEAD; app_under_test.content_sha256
-#     совпадает с хэшем app/ в репозитории; checks.check_app_sha ok). Если кода стенда нет
+#     совпадает с хэшем app/ в репозитории; app_is_symlink=true). Если кода стенда нет
 #     в functional.json — статус not_verified (не ok), а не «ok по умолчанию»;
 #   * pg_integration / pg_container / migrations / network_isolation: честная проверка реального
 #     прогона (tests.ok=true, все тесты без skipped, migrations.applied_second_run==[], ровно 6
@@ -24,6 +24,9 @@
 #     (например, DSN-guard отказ/недоступная БД) НЕ даёт ok;
 #   * migrations: отдельно проверяется, что применённые файлы совпадают с файлами репозитория
 #     (список applied_first_run == 001..006) и что в них нет неожиданного D1-дрейфа;
+#     CHECK в 006 при непринятом решении владельца (docs/d1_schema_check_decision.md) держит
+#     migrations в fail; строка «решение владельца принято» в этом документе -> migrations ok и
+#     d1_schema_drift ok;
 #   * d1_schema_drift: проверяется по фактическим CHECK в 006_moderation_shadow.sql и решению
 #     владельца (docs/d1_schema_check_decision.md: решение не принято -> not_verified/fail);
 #   * integration_test_defects: если pg_integration.json есть и тесты прошли — ok; если прогона
