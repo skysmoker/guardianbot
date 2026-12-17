@@ -1,67 +1,99 @@
 #!/usr/bin/env bash
-# GuardianBot 3.0 — единая проверка готовности релиз-кандидата (направление D).
+# GuardianBot 3.0 — единая проверка готовности релиз-кандидата (направление D, v2).
 #
 # Запуск: bash scripts/release_check.sh [--out DIR] [--skip-functional] [--skip-pg]
-#   --out DIR         каталог для отчётов (по умолчанию reports/release_check)
-#   --skip-functional не запускать функциональный стенд (если его нет на машине)
-#   --skip-pg         не запускать проверку PostgreSQL-интеграции
+#         [--report-only] [--no-unit] [--skip-ops] [--skip-quality]
+#   --out DIR          каталог для отчётов (по умолчанию: $TMPDIR/guardianbot_release_check_<stamp>)
+#   --skip-functional  не запускать функциональный стенд (пункт получает статус skipped -> не ok)
+#   --skip-pg          не запускать проверку PostgreSQL-интеграции (статус skipped -> не ok)
+#   --report-only      не запускать проверки, а пересчитать сводку по уже собранным артефактам
+#   --no-unit          не запускать unit-тесты (вместе с --report-only берёт unit.json, иначе skipped)
+#   --skip-ops         не запускать изолированные тесты прототипа ops (статус skipped -> не ok)
+#   --skip-quality     не пересчитывать оценку качества модерации (используется report_v2.json из репо)
+#
+# Принципы честности (v2):
+#   * НИ ОДИН статус не задан жёстко: все статусы вычисляются в scripts/release_check_report.py
+#     из фактов (файлы, коды возврата, содержимое артефактов, наличие инструментов). Если проверить
+#     нельзя — статус not_verified / skipped / blocked с причиной, и он НЕ считается ok;
+#   * skipped-пункты BLOCKING не дают готовности RC; ready_for_rc=true только если ВСЕ пункты
+#     класса BLOCKING имеют статус ok;
+#   * git_clean: если каталог не является git-репозиторием — статус not_verified (не ok);
+#   * статусы: ok | fail | skipped | not_verified | blocked (BLOCKING-пункт с любым из них не ok).
 #
 # Скрипт ТОЛЬКО читает состояние и запускает существующие проверки; ничего не меняет
-# в production, не трогает /opt/guardianbot, не ходит в сеть и не деплоит.
+# в production, не трогает /opt/guardianbot, не деплоит. PostgreSQL-проверка запускается
+# только по явному решению (по умолчанию без --skip-pg скрипт запустит run_db_integration.sh).
 # Классификация пунктов: BLOCKING (блокирует RC) / DEFERRABLE (можно отложить) / INFO.
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-OUT_DIR="$REPO_DIR/reports/release_check"
+OUT_DIR=""
 SKIP_FUNC=0
 SKIP_PG=0
+REPORT_ONLY=0
+NO_UNIT=0
+SKIP_OPS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) OUT_DIR="$2"; shift 2 ;;
     --skip-functional) SKIP_FUNC=1; shift ;;
     --skip-pg) SKIP_PG=1; shift ;;
-    # Пропуск по классу: BLOCKING (блокирует RC) | DEFERRABLE (можно отложить) | INFO.
-    # Влияет только на сводку «готовность RC», но не скрывает фактические статусы.
-  -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
-    --report-only)
-      # Только сводка по уже собранным артефактам (unit.json/functional.json/pg_integration.json)
-      REPORT_ONLY=1; shift ;;
+    --report-only) REPORT_ONLY=1; shift ;;
+    --no-unit) NO_UNIT=1; shift ;;
+    --skip-ops) SKIP_OPS=1; shift ;;
+    -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
     *) echo "unknown arg: $1" >&2; exit 2 ;;
   esac
 done
-REPORT_ONLY="${REPORT_ONLY:-0}"
-if [ "$REPORT_ONLY" = "1" ]; then SKIP_FUNC=1; SKIP_PG=1; fi
-mkdir -p "$OUT_DIR"
+if [ "$REPORT_ONLY" = "1" ]; then SKIP_FUNC=1; SKIP_PG=1; NO_UNIT=1; SKIP_OPS=1; fi
+if [ -z "$OUT_DIR" ]; then
+  OUT_DIR="${TMPDIR:-/tmp}/guardianbot_release_check_$(date +%Y%m%d_%H%M%S)"
+fi
+mkdir -p "$OUT_DIR" || { echo "cannot create out dir: $OUT_DIR" >&2; exit 2; }
+OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 
 PY="${GB_PYTHON:-python3}"
 if ! command -v "$PY" >/dev/null 2>&1; then PY=python; fi
+if ! command -v "$PY" >/dev/null 2>&1; then
+  echo "python not found (set GB_PYTHON)" >&2; exit 2
+fi
 
 # ---------------------------------------------------------------- 1. Git / версия
+GIT_IS_REPO="$(git -C "$REPO_DIR" rev-parse --is-inside-work-tree 2>/dev/null || echo false)"
 GIT_HEAD="$(git -C "$REPO_DIR" rev-parse HEAD 2>/dev/null || echo unknown)"
 GIT_BRANCH="$(git -C "$REPO_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
-GIT_DIRTY="$(git -C "$REPO_DIR" status --porcelain 2>/dev/null | grep -v '^?? stage_6_4.patch' | wc -l | tr -d ' ')"
-APP_VERSION="$(grep -m1 -oE '"[0-9]+\.[0-9]+(\.[0-9]+)?"' "$REPO_DIR/app/__init__.py" 2>/dev/null | tr -d '"' || echo unknown)"
-RULES_VERSION="$(grep -m1 -oE 'RULES_VERSION\s*=\s*"[^"]+"' "$REPO_DIR/app/moderation/config.py" 2>/dev/null | sed -E 's/.*"([^"]+)"/\1/' || echo unknown)"
+# Незакоммиченные изменения; пользовательские файлы в корне репозитория (stage_6_4.patch,
+# fast-track-package.diff) игнорируются. Если это не git-репозиторий — список пуст, но
+# статус git_clean всё равно not_verified (см. отчёт).
+GIT_DIRTY_LIST="$(git -C "$REPO_DIR" status --porcelain 2>/dev/null \
+  | grep -v -E '^\?\? (stage_6_4\.patch|fast-track-package\.diff)$' \
+  | sed -n 's/^...//p' | tr '\n' ',' | sed 's/,$//')"
+if [ "$GIT_IS_REPO" = "true" ] && [ -n "$GIT_DIRTY_LIST" ]; then
+  GIT_DIRTY="$(printf '%s' "$GIT_DIRTY_LIST" | awk -F, 'NF>0 {print NF+0}')"
+else
+  GIT_DIRTY="0"
+fi
+APP_VERSION="$(grep -m1 -oE '"[0-9]+\.[0-9]+(\.[0-9]+)?"' "$REPO_DIR/app/__init__.py" 2>/dev/null | tr -d '"' || true)"
+[ -n "$APP_VERSION" ] || APP_VERSION="unknown"
+RULES_VERSION="$(grep -m1 -oE 'RULES_VERSION\s*=\s*"[^"]+"' "$REPO_DIR/app/moderation/config.py" 2>/dev/null | sed -E 's/.*"([^"]+)"/\1/' || true)"
+[ -n "$RULES_VERSION" ] || RULES_VERSION="unknown"
 
 # ---------------------------------------------------------------- 2. Unit-тесты (локальный runner, без aiogram/БД)
 UNIT_JSON="$OUT_DIR/unit.json"
-UNIT_OK=0; UNIT_RUN=0; UNIT_FAIL=0; UNIT_ERR=0; UNIT_RC=2
-if [ "$REPORT_ONLY" = "1" ] && [ -f "$UNIT_JSON" ]; then
-  UNIT_RC=0
-  read -r UNIT_RUN UNIT_OK UNIT_FAIL UNIT_ERR <<EOF
-$("$PY" -c "import json;d=json.load(open(r'$UNIT_JSON',encoding='utf-8'));print(d['tests'],d['ok'],d['failures'],d['errors'])" 2>/dev/null || echo "0 0 0 0")
-EOF
-elif [ -f "$REPO_DIR/tests/quality/run_unit.py" ]; then
-  "$PY" "$REPO_DIR/tests/quality/run_unit.py" --json "$UNIT_JSON" >"$OUT_DIR/unit.log" 2>&1
-  UNIT_RC=$?
-  if [ -f "$UNIT_JSON" ]; then
-    read -r UNIT_RUN UNIT_OK UNIT_FAIL UNIT_ERR <<EOF
-$("$PY" -c "import json;d=json.load(open(r'$UNIT_JSON',encoding='utf-8'));print(d['tests'],d['ok'],d['failures'],d['errors'])" 2>/dev/null || echo "0 0 0 0")
-EOF
+UNIT_STATE="not_run"; UNIT_RC=""
+if [ "$NO_UNIT" = "1" ]; then
+  if [ "$REPORT_ONLY" = "1" ] && [ -f "$UNIT_JSON" ]; then
+    UNIT_STATE="artifact"
+  else
+    UNIT_STATE="skipped"
   fi
+elif [ -f "$REPO_DIR/tests/quality/run_unit.py" ]; then
+  ( cd "$REPO_DIR" && "$PY" tests/quality/run_unit.py --json "$UNIT_JSON" ) >"$OUT_DIR/unit.log" 2>&1
+  UNIT_RC=$?
+  UNIT_STATE="run"
 else
-  UNIT_RC=2
+  UNIT_STATE="runner_missing"
 fi
 
 # ---------------------------------------------------------------- 3. Функциональный стенд (если установлен)
@@ -71,114 +103,78 @@ if [ ! -r "$STAND_ROOT/scripts/run_functional.sh" ] && [ -r "$REPO_DIR/../script
   STAND_ROOT="$(cd "$REPO_DIR/.." && pwd)"   # запасной вариант: каталог рядом с репозиторием
 fi
 FUNC_JSON="$OUT_DIR/functional.json"
-FUNC_STATUS="not_run"
-FUNC_SUMMARY=""
-if [ "$REPORT_ONLY" = "1" ] && [ -f "$FUNC_JSON" ]; then
-  FUNC_STATUS="artifact"
-  FUNC_SUMMARY="$("$PY" -c "import json;d=json.load(open(r'$FUNC_JSON',encoding='utf-8'));print('run=%s ok=%s failures=%s errors=%s'%(d.get('tests_run'),d.get('ok'),d.get('failures'),d.get('errors')))" 2>/dev/null || echo "parse_error")"
-elif [ "$SKIP_FUNC" = "0" ] && [ -r "$STAND_ROOT/scripts/run_functional.sh" ] && [ -d "$STAND_ROOT/tests/functional" ]; then
+FUNC_STATE="not_run"; FUNC_RC=""
+if [ "$REPORT_ONLY" = "1" ]; then
+  [ -f "$FUNC_JSON" ] && FUNC_STATE="artifact" || FUNC_STATE="missing_artifact"
+elif [ "$SKIP_FUNC" = "1" ]; then
+  FUNC_STATE="skipped"
+elif [ -r "$STAND_ROOT/scripts/run_functional.sh" ] && [ -d "$STAND_ROOT/tests/functional" ]; then
   ( cd "$STAND_ROOT" && bash scripts/run_functional.sh ) >"$OUT_DIR/functional.log" 2>&1
   FUNC_RC=$?
+  FUNC_STATE="run"
   if [ -f "$STAND_ROOT/reports/functional_last.json" ]; then
     cp "$STAND_ROOT/reports/functional_last.json" "$FUNC_JSON"
-    FUNC_SUMMARY="$("$PY" -c "import json;d=json.load(open(r'$FUNC_JSON',encoding='utf-8'));print('run=%s ok=%s failures=%s errors=%s'%(d.get('tests_run'),d.get('ok'),d.get('failures'),d.get('errors')))" 2>/dev/null || echo "parse_error")"
   fi
-  FUNC_STATUS="rc=$FUNC_RC"
 else
-  FUNC_SUMMARY="стенд не найден ($STAND_ROOT) или пропущен (--skip-functional)"
+  FUNC_STATE="stand_missing"
 fi
 
 # ---------------------------------------------------------------- 4. PostgreSQL-интеграция
-PG_STATUS="not_run"
-PG_SUMMARY=""
-if [ "$REPORT_ONLY" = "1" ] && [ -f "$OUT_DIR/pg_integration.json" ]; then
-  PG_STATUS="artifact"
-  PG_SUMMARY="$("$PY" -c "import json;d=json.load(open(r'$OUT_DIR/pg_integration.json',encoding='utf-8'));t=d.get('tests') or {};print('mode=%s tests=%s failures=%s errors=%s ok=%s'%(d.get('mode'),t.get('tests_run'),len(t.get('failures') or []),len(t.get('errors') or []),t.get('ok')))" 2>/dev/null || echo "parse_error")"
-elif [ "$SKIP_PG" = "0" ] && [ -r "$STAND_ROOT/scripts/run_db_integration.sh" ]; then
+PG_JSON="$OUT_DIR/pg_integration.json"
+PG_STATE="not_run"; PG_RC=""
+if [ "$REPORT_ONLY" = "1" ]; then
+  [ -f "$PG_JSON" ] && PG_STATE="artifact" || PG_STATE="missing_artifact"
+elif [ "$SKIP_PG" = "1" ]; then
+  PG_STATE="skipped"
+elif [ -r "$STAND_ROOT/scripts/run_db_integration.sh" ]; then
   ( cd "$STAND_ROOT" && bash scripts/run_db_integration.sh ) >"$OUT_DIR/pg_integration.log" 2>&1
   PG_RC=$?
-  PG_STATUS="rc=$PG_RC"
+  PG_STATE="run"
   if [ -f "$STAND_ROOT/reports/db_integration_last.json" ]; then
-    cp "$STAND_ROOT/reports/db_integration_last.json" "$OUT_DIR/pg_integration.json"
-    PG_SUMMARY="$("$PY" -c "import json;d=json.load(open(r'$OUT_DIR/pg_integration.json',encoding='utf-8'));t=d.get('tests') or {};print('mode=%s tests=%s failures=%s errors=%s ok=%s'%(d.get('mode'),t.get('tests_run'),len(t.get('failures') or []),len(t.get('errors') or []),t.get('ok')))" 2>/dev/null || echo "parse_error")"
+    cp "$STAND_ROOT/reports/db_integration_last.json" "$PG_JSON"
   fi
 else
-  PG_SUMMARY="не запускалось (нет $STAND_ROOT/scripts/run_db_integration.sh или --skip-pg)"
+  PG_STATE="runner_missing"
 fi
 
 # ---------------------------------------------------------------- 5. Миграции репозитория
 MIG_DIR="$REPO_DIR/docker/postgres-init/migrations"
 MIG_COUNT="$(ls "$MIG_DIR"/[0-9]*.sql 2>/dev/null | wc -l | tr -d ' ')"
-MIG_LIST="$(ls "$MIG_DIR"/[0-9]*.sql 2>/dev/null | xargs -r -n1 basename | tr '\n' ' ')"
-MIG_D1="$(grep -l "action = 'none'\|mode = 'shadow'" "$MIG_DIR"/[0-9]*.sql 2>/dev/null | xargs -r -n1 basename | tr '\n' ' ')"
+MIG_LIST="$(ls "$MIG_DIR"/[0-9]*.sql 2>/dev/null | xargs -r -n1 basename | tr '\n' ' ' | sed 's/ $//')"
+MIG_D1="$(grep -l "action = 'none'\|mode = 'shadow'" "$MIG_DIR"/[0-9]*.sql 2>/dev/null | xargs -r -n1 basename | tr '\n' ' ' | sed 's/ $//')"
 
-# ---------------------------------------------------------------- 6. Сетевая изоляция тестового контура
-ISO_STATUS="not_checked"
-if [ -f "$STAND_ROOT/scripts/check_db_isolation.py" ]; then
+# ---------------------------------------------------------------- 6. Сетевая изоляция: локальный self-test guard
+ISO_STATE="not_checked"; ISO_RC=""
+if [ "$REPORT_ONLY" != "1" ] && [ -f "$STAND_ROOT/scripts/check_db_isolation.py" ]; then
   ( cd "$STAND_ROOT" && "$PY" scripts/check_db_isolation.py --self-test ) >"$OUT_DIR/isolation_selftest.log" 2>&1
-  ISO_STATUS="self_test_rc=$?"
+  ISO_RC=$?
+  ISO_STATE="run"
+elif [ -f "$OUT_DIR/isolation_selftest.log" ]; then
+  ISO_STATE="artifact_log"
 fi
 
-# ---------------------------------------------------------------- 7. Сводный отчёт
+# ---------------------------------------------------------------- 7. Изолированные тесты прототипа ops (без сети/БД)
+OPS_JSON="$OUT_DIR/ops_prototype_tests.json"
+OPS_STATE="not_run"
+if [ "$SKIP_OPS" = "1" ] || [ "$REPORT_ONLY" = "1" ]; then
+  if [ -f "$OPS_JSON" ]; then OPS_STATE="artifact"; else OPS_STATE="skipped"; fi
+elif [ -f "$REPO_DIR/tests/quality/test_ops_prototype.py" ]; then
+  ( cd "$REPO_DIR" && "$PY" tests/quality/run_unit.py --json "$OPS_JSON" tests/quality/test_ops_prototype.py ) >"$OUT_DIR/ops_prototype.log" 2>&1
+  OPS_STATE="run"
+fi
+
+# ---------------------------------------------------------------- 8. Сводный отчёт (все статусы вычисляются)
 REPORT_JSON="$OUT_DIR/release_check.json"
 REPORT_MD="$OUT_DIR/release_check.md"
-"$PY" - "$REPORT_JSON" "$REPORT_MD" <<PYEOF
-import json, sys, datetime
-out_json, out_md = sys.argv[1], sys.argv[2]
-items = [
-  {"id": "git_clean", "title": "Рабочее дерево без незакоммиченных изменений (кроме stage_6_4.patch)", "class": "BLOCKING",
-   "status": "ok" if "$GIT_DIRTY" == "0" else "fail", "detail": "dirty_files=$GIT_DIRTY, HEAD=$GIT_HEAD, branch=$GIT_BRANCH"},
-  {"id": "unit", "title": "Unit-тесты (7 модулей, без aiogram/БД)", "class": "BLOCKING",
-   "status": "ok" if ("$UNIT_RC" == "0" and "$UNIT_FAIL" == "0" and "$UNIT_ERR" == "0") else "fail",
-   "detail": "run=$UNIT_RUN ok=$UNIT_OK failures=$UNIT_FAIL errors=$UNIT_ERR rc=$UNIT_RC"},
-  {"id": "functional", "title": "Функциональный стенд (153 теста, aiogram + FakeDB)", "class": "BLOCKING",
-   "status": "ok" if "$FUNC_STATUS" in ("rc=0", "artifact") and "ok=True" in "$FUNC_SUMMARY" else "fail", "detail": "$FUNC_STATUS; $FUNC_SUMMARY"},
-  {"id": "pg_integration", "title": "PostgreSQL-интеграция (test-DB, миграции, репозитории)", "class": "BLOCKING",
-   "status": "ok" if "$PG_STATUS" in ("rc=0", "artifact") and "ok=True" in "$PG_SUMMARY" else "fail", "detail": "$PG_STATUS; $PG_SUMMARY"},
-  {"id": "pg_container", "title": "Тестовый контейнер PostgreSQL 17.6 (docker compose, internal:true)", "class": "BLOCKING",
-   "status": "blocked", "detail": "создание контейнера требует docker/sudo администратора (guardianbot-agent не имеет доступа); сеть/архитектура не менялись"},
-  {"id": "migrations", "title": "Миграции репозитория (001-006) идемпотентны и применены на чистой test-DB", "class": "BLOCKING",
-   "status": "partial", "detail": "files=$MIG_COUNT: $MIG_LIST; расхождение D1: CHECK action/mode в 006 ($MIG_D1) отсутствуют в production"},
-  {"id": "network_isolation", "title": "Сетевая изоляция тестового контура (internal:true, без доступа к prod PG)", "class": "BLOCKING",
-   "status": "not_verified", "detail": "self-test guard: $ISO_STATUS; фактическая проверка контейнера недоступна без docker"},
-  {"id": "d1_schema_drift", "title": "D1: CHECK moderation_results.action/mode (006 vs production)", "class": "DEFERRABLE",
-   "status": "open", "detail": "2 интеграционных теста падают на чистой БД из-за CHECK в 006; нужно решение: ослабить тесты или убрать CHECK из 006"},
-  {"id": "integration_test_defects", "title": "Дефекты интеграционных тестов (load_rule_overrides().get; members.status='not-a-status')", "class": "DEFERRABLE",
-   "status": "open", "detail": "исправление тестов требует согласования (не входило в объём A)"},
-  {"id": "stage_6_4_deploy", "title": "Развёртывание 6.2-6.4.1 в /opt/guardianbot", "class": "DEFERRABLE",
-   "status": "open", "detail": "не выполнялось (запрещено без решения); из-за этого 57 функциональных тестов падают на старом коде"},
-  {"id": "moderation_quality", "title": "Качество модерации: precision>=0.85, recall ad-no-links>=0.60, FPR<=2%", "class": "DEFERRABLE",
-   "status": "partial", "detail": "precision=1.0 OK, FPR=0.0 OK, recall ad_no_links=0.0 FAIL (правило не вводилось)"},
-  {"id": "moderation_ops", "title": "Операционный контур модерации (уведомления, confirm, kill-switch, журнал)", "class": "DEFERRABLE",
-   "status": "design_only", "detail": "дизайн docs/moderation_ops_design.md + изолированный прототип 9/9; требует согласования схемы/прав"},
-  {"id": "moderation_ops_design", "title": "Дизайн операционного контура согласован (хранилище журнала, права бота, уровни уведомлений)", "class": "DEFERRABLE",
-   "status": "open", "detail": "решение владельца до реализации; production не затронут"},
-]
-blocking_bad = [i for i in items if i["class"] == "BLOCKING" and i["status"] not in ("ok",)]
-blocking_ok = [i for i in items if i["class"] == "BLOCKING" and i["status"] == "ok"]
-ready = len(blocking_bad) == 0
-rep = {
-  "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-  "repo": "$REPO_DIR", "head": "$GIT_HEAD", "branch": "$GIT_BRANCH",
-  "app_version": "$APP_VERSION", "rules_version": "$RULES_VERSION",
-  "ready_for_rc": ready,
-  "blocking_total": len([i for i in items if i["class"] == "BLOCKING"]),
-  "blocking_ok": len(blocking_ok), "blocking_not_ok": len(blocking_bad),
-  "items": items,
-}
-open(out_json, "w", encoding="utf-8").write(json.dumps(rep, ensure_ascii=False, indent=2))
-L = ["# GuardianBot 3.0 — release check\\n",
-     f"Сформирован: {rep['generated_at']}; HEAD {rep['head']} ({rep['branch']}); app {rep['app_version']}; RULES_VERSION {rep['rules_version']}",
-     f"**Готовность RC: {'ДА' if ready else 'НЕТ'}** — BLOCKING OK {len(blocking_ok)}/{rep['blocking_total']}, не OK: {len(blocking_bad)}\\n",
-     "| Класс | Пункт | Статус | Детали |", "|---|---|---|---|"]
-for i in items:
-    L.append(f"| {i['class']} | {i['title']} | {i['status']} | {i['detail']} |")
-open(out_md, "w", encoding="utf-8").write("\\n".join(L) + "\\n")
-print("READY:", ready, "blocking_ok:", len(blocking_ok), "/", rep["blocking_total"])
-for i in items:
-    print(f"[{i['class']}] {i['status']:<14} {i['id']}: {i['detail']}")
-sys.exit(0 if ready else 1)
-PYEOF
+RC_REPO_DIR="$REPO_DIR" RC_GIT_IS_REPO="$GIT_IS_REPO" RC_GIT_DIRTY="$GIT_DIRTY" RC_GIT_DIRTY_LIST="$GIT_DIRTY_LIST" \
+RC_GIT_HEAD="$GIT_HEAD" RC_GIT_BRANCH="$GIT_BRANCH" RC_APP_VERSION="$APP_VERSION" RC_RULES_VERSION="$RULES_VERSION" \
+RC_UNIT_STATE="$UNIT_STATE" RC_UNIT_RC="$UNIT_RC" RC_UNIT_JSON="$UNIT_JSON" \
+RC_FUNC_STATE="$FUNC_STATE" RC_FUNC_RC="$FUNC_RC" RC_FUNC_JSON="$FUNC_JSON" RC_STAND_ROOT="$STAND_ROOT" \
+RC_PG_STATE="$PG_STATE" RC_PG_RC="$PG_RC" RC_PG_JSON="$PG_JSON" \
+RC_MIG_COUNT="$MIG_COUNT" RC_MIG_LIST="$MIG_LIST" RC_MIG_D1="$MIG_D1" \
+RC_ISO_STATE="$ISO_STATE" RC_ISO_RC="$ISO_RC" \
+RC_OPS_STATE="$OPS_STATE" RC_OPS_JSON="$OPS_JSON" \
+"$PY" "$SCRIPT_DIR/release_check_report.py" "$REPORT_JSON" "$REPORT_MD" "$OUT_DIR"
 RC=$?
 echo "report: $REPORT_MD"
 exit $RC
