@@ -207,12 +207,18 @@ elif [ -f "$OUT_DIR/isolation_selftest.log" ]; then
 fi
 
 # ---------------------------------------------------------------- 7. Изолированные тесты прототипа ops (без сети/БД)
+# Запускаются test_ops_prototype.py (прототип v2) и, если есть, test_ops_stage1.py (Этап 1: только
+# уведомления high; Fake Bot API) — сводный JSON по обоим файлам; пропуски не считаются успехом.
 OPS_JSON="$OUT_DIR/ops_prototype_tests.json"
 OPS_STATE="not_run"
+OPS_MODULES="tests/quality/test_ops_prototype.py"
+if [ -f "$REPO_DIR/tests/quality/test_ops_stage1.py" ]; then
+  OPS_MODULES="$OPS_MODULES tests/quality/test_ops_stage1.py"
+fi
 if [ "$SKIP_OPS" = "1" ] || [ "$REPORT_ONLY" = "1" ]; then
   if [ -f "$OPS_JSON" ]; then OPS_STATE="artifact"; else OPS_STATE="skipped"; fi
 elif [ -f "$REPO_DIR/tests/quality/test_ops_prototype.py" ]; then
-  ( cd "$REPO_DIR" && "$PY" tests/quality/run_unit.py --json "$OPS_JSON" tests/quality/test_ops_prototype.py ) >"$OUT_DIR/ops_prototype.log" 2>&1
+  ( cd "$REPO_DIR" && "$PY" tests/quality/run_unit.py --json "$OPS_JSON" $OPS_MODULES ) >"$OUT_DIR/ops_prototype.log" 2>&1
   OPS_STATE="run"
 fi
 
